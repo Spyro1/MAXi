@@ -1,0 +1,28 @@
+{
+  "inputs": [
+    {
+      "type": "promptString",
+      "id": "azure-devops-server-token",
+      "description": "Azure DevOps Server Token",
+      "password": true
+    }
+  ],
+  "servers": {
+    "azure-devops-server": {
+      "type": "stdio",
+      "command": "uvx",
+      "args": [
+        "--index-url",
+        "https://code.siemens.com/api/v4/projects/510554/packages/pypi/simple",
+        "azure-devops-server-mcp"
+      ],
+      "env": {
+        "AZURE_DEVOPS_SERVER_URL": "https://mercury.tfs.siemens.net/tfs/EINSTEIN",
+        "AZURE_DEVOPS_SERVER_TOKEN": "${input:azure-devops-server-token}",
+        "AZURE_DEVOPS_SERVER_API_VERSION": "7.0",
+        "AZURE_DEVOPS_SERVER_PROJECT": "SINUMERIK",
+        "AZURE_DEVOPS_SERVER_READONLY": "true"
+      }
+    }
+  }
+}
