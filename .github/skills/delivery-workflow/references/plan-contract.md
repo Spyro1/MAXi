@@ -19,6 +19,7 @@ description: "Required contents, revision handling, and one-approval boundary fo
 - **DO (In-Scope):** immediately after the breakdown, define included objectives, behavior, and boundaries.
 - **DO NOT (Out-of-Scope):** immediately after DO, define excluded files, refactors, contracts, and side effects.
 - **Evidence:** source anchors, observed behavior/root cause or labeled hypothesis, invariants, worktree baseline, and gaps.
+- **Selected upstream guidance (conditional):** resource type/name, repository path, full commit SHA and immutable URL, task-fit rationale, intended use mode, compatibility/conflicts, missing prerequisites, and rejected guidance. If none is selected, record that when relevant. Read-only research does not authorize implementation files, dependencies, installation, or configuration changes.
 - **Acceptance criteria:** measurable behavior and compatibility expectations; separate requirements from assumptions.
 - **Implementation:** simplest design, ordered dependencies, owners, affected consumers/contracts/formats/dependencies, tests, and related docs.
 - **Delegation:** bounded assignments, disjoint ownership, prerequisites, and integration barriers; prefer direct work when appropriate.
@@ -36,3 +37,5 @@ description: "Required contents, revision handling, and one-approval boundary fo
 - Requested changes or material changes to requirements, behavior, files, dependencies, contracts, or refactoring require a new plan revision and approval before execution.
 - Stop for unsafe/denied actions, conflicting user changes, missing prerequisites, or insufficient evidence.
 - Approval never bypasses host/tool permissions or authorizes remote side effects.
+- Reading public catalog content for task-scoped guidance is not native installation or registration. Any later installation requires a new plan naming exact files and host/configuration effects in its approved scope.
+- Additional read-only research does not expand the exact approved file map, change dependencies, or bypass the approval gate.

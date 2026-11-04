@@ -9,16 +9,17 @@ description: 'Use for end-to-end feature, bugfix, and refactor delivery: gather 
 
 - Follow target repository instructions; this workflow does not grant tool permissions.
 - Before planning or approval: [plan contract](./references/plan-contract.md).
+- For a concrete capability gap or explicit request for public upstream agents, skills, or instructions: [Awesome Copilot discovery](../awesome-copilot/SKILL.md).
 - For supplied Azure DevOps PBI/Bug/User Story URLs or IDs: [work-item intake](./references/work-item-intake.md).
 - Before delegation or parallel work: [delegation and integration](./references/delegation.md).
 
 ## Phases
 
 1. **Intake:** capture goal, constraints, repository/branch/HEAD/worktree baseline, and supplied work-item requirements.
-2. **Investigate:** read source and prior art, reproduce safely, establish invariants, and identify measurable validation; SonarQube belongs to `researcher`.
-3. **Plan:** resolve material questions; the coordinator writes `plan-rev-<n>-<specific-change>.md` in the same topic folder and presents the exact revision.
+2. **Investigate:** check local roles, skills, instructions, and repository guidance first; read source and prior art, reproduce safely, establish invariants, and identify measurable validation. Only when an explicit request or concrete task benefit remains, use the linked discovery skill to conditionally retrieve and review the smallest relevant public upstream resource set. SonarQube belongs to `researcher`.
+3. **Plan:** resolve material questions; carry selected guidance and its provenance into the plan, including compatibility, prerequisites, use mode, and rejected conflicts. The coordinator writes `plan-rev-<n>-<specific-change>.md` in the same topic folder and presents the exact revision.
 4. **Approve:** wait for explicit approval of that revision before project edits; requested changes require a new revision and approval.
-5. **Deliver:** implement, test, document, integrate, and review within approval; report actual evidence and blocked checks without routine phase approvals.
+5. **Deliver:** pass only reviewed, scoped guidance and provenance in bounded assignments; validate against repository behavior rather than treating upstream advice as requirements. Implement, test, document, integrate, and review within approval; report actual evidence and blocked checks without routine phase approvals.
 
 ## Authorization boundary
 

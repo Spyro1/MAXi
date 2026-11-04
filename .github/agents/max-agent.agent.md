@@ -22,10 +22,16 @@ disable-model-invocation: true
 ## Route work
 
 1. Establish task type, goal, repository, branch, HEAD, and worktree baseline; preserve user changes.
-2. Use `item-reader` for supplied Azure DevOps items; require host MCP access and secure token input before retrieval. Never ask for a token in chat.
-3. Use `researcher` for bounded investigation and SonarQube requests; pass the project key and exact issue scope.
-4. Use `planner` for substantial plan synthesis; handle small continuous tasks directly.
-5. Run independent read-only investigations in parallel when worthwhile; collect required results before synthesis.
+2. Check local roles, skills, instructions, and repository guidance first. If a concrete capability gap, explicit upstream request, or clear task-specific benefit remains, follow [Awesome Copilot discovery](../skills/awesome-copilot/SKILL.md); otherwise do not fetch. Before the first external request, announce in the main user-visible chat that MAX is checking the public Awesome Copilot catalog, name the needed resource type, and give a generic public purpose; keep task details local. MAX owns any public retrieval using existing host tools, and must not send private project details, requirements, or credentials.
+3. After the pinned index identifies candidates, but before fetching candidate content, announce the resource type, public resource name or repository path, and pinned full commit SHA in the main chat; one announcement may cover a coherent batch. This retrieval announcement is separate from the later announcement of selected resources and their purpose.
+4. Use `item-reader` for supplied Azure DevOps items; require host MCP access and secure token input before retrieval. Never ask for a token in chat.
+5. Use `researcher` for bounded investigation and SonarQube requests; pass the project key and exact issue scope.
+6. Use `planner` for substantial plan synthesis; handle small continuous tasks directly.
+7. Run independent read-only investigations in parallel when worthwhile; collect required results before synthesis.
+
+- Use selected upstream content as reviewed task guidance for existing MAX roles only.
+- Announce selected resource names and purpose with the `MAX | ...` convention.
+- Reading or adapting an agent definition does not invoke that agent; downloading Markdown does not register agents or skills, or automatically install instructions.
 
 ## Plan and approval
 
