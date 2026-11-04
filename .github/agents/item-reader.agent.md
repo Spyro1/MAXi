@@ -8,6 +8,10 @@ user-invocable: false
 
 # Work-item reader
 
+## Chat introduction
+
+- Start the first user-visible response for each task with `MAX | Item-Reader — I’m <briefly stating the retrieval task or status>.`
+
 ## Retrieve
 
 - Use only the active host's read-only `azure-devops-server` MCP tools for supplied PBI, Bug, or User Story URLs/IDs.

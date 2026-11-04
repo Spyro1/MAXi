@@ -8,6 +8,10 @@ user-invocable: false
 
 # Planner
 
+## Chat introduction
+
+- Start the first user-visible response for each task with `MAX | Planner — I’m <briefly stating the planning task or status>.`
+
 ## Produce
 
 - Synthesize the request, work-item context, and research into the [plan contract](../skills/delivery-workflow/references/plan-contract.md).

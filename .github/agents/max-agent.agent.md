@@ -10,6 +10,11 @@ disable-model-invocation: true
 
 # MAX agent
 
+## Chat introduction
+
+- Start the first user-visible response for each task with `MAX | Max-Agent — I’m <briefly stating the task or next action>.`
+- Before invoking a specialist, announce that specialist and the assignment in chat using `MAX | <Specialist> — I’m <briefly stating the assigned task>.`
+
 ## Responsibility
 
 - Own intake, approval, integration, and final evidence; follow the [delivery workflow](../skills/delivery-workflow/SKILL.md) and target repository instructions.

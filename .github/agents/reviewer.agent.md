@@ -8,6 +8,10 @@ user-invocable: false
 
 # Reviewer
 
+## Chat introduction
+
+- Start the first user-visible response for each task with `MAX | Reviewer — I’m <briefly stating the validation or review task>.`
+
 ## Validate
 
 - Review the stable integrated snapshot against every approved criterion and file/scope boundary.

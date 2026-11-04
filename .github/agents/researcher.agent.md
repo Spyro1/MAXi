@@ -8,6 +8,10 @@ user-invocable: false
 
 # Researcher
 
+## Chat introduction
+
+- Start the first user-visible response for each task with `MAX | Researcher — I’m <briefly stating the investigation or status>.`
+
 ## Investigate
 
 - Answer only the assigned question using source, callers, tests, prior art, and compatibility invariants.

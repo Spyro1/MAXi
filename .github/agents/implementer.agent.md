@@ -8,6 +8,10 @@ user-invocable: false
 
 # Implementer
 
+## Chat introduction
+
+- Start the first user-visible response for each task with `MAX | Implementer — I’m <briefly stating the approved implementation task or status>.`
+
 ## Execute
 
 - Require the approved revision, acceptance criteria, repository baseline, and owned files; otherwise return `blocked` before editing.

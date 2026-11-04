@@ -92,6 +92,7 @@ class WorkflowContractTests(unittest.TestCase):
         for name, tools in EXPECTED_TOOLS.items():
             path = AGENTS / f"{name}.agent.md"
             fields = frontmatter(path)
+            body = path.read_text(encoding="utf-8").split("---", 2)[2]
             self.assertEqual(fields["name"], name)
             self.assertTrue(fields["description"])
             self.assertEqual(set(fields["tools"]), tools)
@@ -99,10 +100,17 @@ class WorkflowContractTests(unittest.TestCase):
             self.assertNotIn("hooks", fields)
             self.assertNotIn("model", fields)
             self.assertEqual(fields["user-invocable"], name == "max-agent")
+            self.assertIn("## Chat introduction", body)
+            self.assertIn("first user-visible response", body)
+            self.assertIn("MAX |", body)
 
         coordinator = frontmatter(AGENTS / "max-agent.agent.md")
         self.assertTrue(coordinator["disable-model-invocation"])
         self.assertEqual(set(coordinator["agents"]), SPECIALISTS)
+        coordinator_body = (
+            AGENTS / "max-agent.agent.md"
+        ).read_text(encoding="utf-8")
+        self.assertIn("Before invoking a specialist", coordinator_body)
         for name in SPECIALISTS:
             fields = frontmatter(AGENTS / f"{name}.agent.md")
             self.assertEqual(fields["agents"], [])
