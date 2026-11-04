@@ -4,10 +4,9 @@ name: "Deliver a change"
 argument-hint: "Describe the goal and constraints, or provide an Azure DevOps PBI/Bug/User Story URL or ID."
 agent: "max-agent"
 ---
-Handle the user's requested feature, bugfix, or refactor end to end using the
-[delivery workflow](../skills/delivery-workflow/SKILL.md). Use any supplied
-Azure DevOps PBI, Bug, or User Story as requirements context.
 
-Investigate and propose a revisioned plan first. Do not edit project files until
-the user explicitly approves the exact plan revision. After approval, complete
-the in-scope local work without routine phase-by-phase workflow approval.
+# Deliver a change
+
+- Handle the user's requested feature, bugfix, or refactor using the [delivery workflow](../skills/delivery-workflow/SKILL.md).
+- Investigate, present the exact plan revision, and wait for approval before project edits.
+- After approval, implement and verify only that scope without routine phase approvals.

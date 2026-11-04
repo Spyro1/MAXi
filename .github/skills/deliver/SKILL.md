@@ -6,10 +6,8 @@ user-invocable: true
 disable-model-invocation: true
 ---
 
-Handle the user's requested feature, bugfix, or refactor end to end using the
-[delivery workflow](../delivery-workflow/SKILL.md). Use any supplied
-Azure DevOps PBI, Bug, or User Story as requirements context.
+# Deliver a change
 
-Investigate and propose a revisioned plan first. Do not edit project files until
-the user explicitly approves the exact plan revision. After approval, complete
-the in-scope local work without routine phase-by-phase workflow approval.
+- Handle the user's requested feature, bugfix, or refactor using the [delivery workflow](../delivery-workflow/SKILL.md).
+- Investigate, present the exact plan revision, and wait for approval before project edits.
+- After approval, implement and verify only that scope without routine phase approvals.

@@ -11,12 +11,37 @@ AGENTS = ROOT / ".github" / "agents"
 SKILL = ROOT / ".github" / "skills" / "delivery-workflow"
 MCP_CONFIG = ROOT / ".vscode" / "mcp.json"
 EXPECTED_TOOLS = {
-    "max-agent": {"read", "search", "edit", "execute", "agent", "todo"},
+    "max-agent": {
+        "read",
+        "search",
+        "edit",
+        "execute",
+        "agent",
+        "todo",
+    },
     "item-reader": {"azure-devops-server/*"},
-    "planner": {"read", "search"},
-    "researcher": {"read", "search"},
-    "implementer": {"read", "search", "edit", "execute"},
-    "reviewer": {"read", "search", "execute"},
+    "planner": {
+        "read",
+        "search",
+    },
+    "researcher": {
+        "read",
+        "search",
+        "sonarqube_analyzeFile",
+        "sonarqube_getPotentialSecurityIssues",
+        "sonarqube/search_sonar_issues_in_projects",
+    },
+    "implementer": {
+        "read",
+        "search",
+        "edit",
+        "execute",
+    },
+    "reviewer": {
+        "read",
+        "search",
+        "execute",
+    },
 }
 SPECIALISTS = {
     "item-reader",
@@ -82,6 +107,13 @@ class WorkflowContractTests(unittest.TestCase):
             fields = frontmatter(AGENTS / f"{name}.agent.md")
             self.assertEqual(fields["agents"], [])
 
+        researcher_tools = set(
+            frontmatter(AGENTS / "researcher.agent.md")["tools"]
+        )
+        self.assertIn("sonarqube_analyzeFile", researcher_tools)
+        self.assertIn("sonarqube_getPotentialSecurityIssues", researcher_tools)
+        self.assertIn("sonarqube/search_sonar_issues_in_projects", researcher_tools)
+
     def test_read_only_roles_cannot_edit_or_execute(self):
         read_only = ("item-reader", "planner", "researcher")
         for name in read_only:
@@ -102,13 +134,16 @@ class WorkflowContractTests(unittest.TestCase):
     def test_azure_mcp_is_configured_read_only_with_secure_token_input(self):
         config = json.loads(MCP_CONFIG.read_text(encoding="utf-8"))
         self.assertEqual(set(config), {"inputs", "servers"})
-        self.assertEqual(len(config["inputs"]), 1)
-        token_input = config["inputs"][0]
-        self.assertEqual(token_input["id"], "azure-devops-server-token")
-        self.assertTrue(token_input["password"])
+        inputs = {item["id"]: item for item in config["inputs"]}
+        self.assertEqual(
+            set(inputs),
+            {"azure-devops-server-token", "sonarqube-token"},
+        )
+        self.assertTrue(inputs["azure-devops-server-token"]["password"])
+        self.assertTrue(inputs["sonarqube-token"]["password"])
 
         servers = config["servers"]
-        self.assertEqual(set(servers), {"azure-devops-server"})
+        self.assertEqual(set(servers), {"azure-devops-server", "sonarqube"})
         server = servers["azure-devops-server"]
         self.assertEqual(server["type"], "stdio")
         self.assertEqual(server["command"], "uvx")
@@ -118,6 +153,22 @@ class WorkflowContractTests(unittest.TestCase):
         self.assertEqual(
             env["AZURE_DEVOPS_SERVER_TOKEN"],
             "${input:azure-devops-server-token}",
+        )
+        sonarqube_server = servers["sonarqube"]
+        self.assertEqual(sonarqube_server["type"], "stdio")
+        self.assertEqual(sonarqube_server["command"], "java")
+        sonarqube_env = sonarqube_server["env"]
+        self.assertEqual(
+            sonarqube_env["SONARQUBE_TOKEN"],
+            "${input:sonarqube-token}",
+        )
+        self.assertEqual(
+            sonarqube_env["SONARQUBE_URL"],
+            "https://prod.sonarqube.siemens.com",
+        )
+        self.assertEqual(
+            sonarqube_env["SONARQUBE_PROJECT_KEY"],
+            "DI_MC.sinumerik_cmc",
         )
         self.assertIn("Never ask for", (AGENTS / "max-agent.agent.md").read_text(
             encoding="utf-8"
@@ -164,6 +215,21 @@ class WorkflowContractTests(unittest.TestCase):
                     f"{document}: {target}",
                 )
 
+    def test_customization_bodies_are_structured_without_prose_wrapping(self):
+        for document in (ROOT / ".github").rglob("*.md"):
+            with self.subTest(document=document.relative_to(ROOT)):
+                text = document.read_text(encoding="utf-8")
+                frontmatter(document)
+                body = text.split("---", 2)[2]
+                self.assertRegex(body, r"(?m)^# ")
+                for line in body.splitlines():
+                    if line.strip():
+                        self.assertRegex(
+                            line,
+                            r"^(?:#{1,6} |[-*] |\d+\. |\|)",
+                            f"{document}: use one complete heading, bullet, step, or table row per line",
+                        )
+
     def test_coordinator_routes_every_role_and_keeps_plan_gate(self):
         coordinator = (AGENTS / "max-agent.agent.md").read_text(
             encoding="utf-8"
@@ -179,9 +245,30 @@ class WorkflowContractTests(unittest.TestCase):
         contract = (SKILL / "references" / "plan-contract.md").read_text(
             encoding="utf-8"
         )
-        self.assertIn("plan-rev-<n>.md", contract)
+        self.assertIn("plan-rev-<n>-<specific-change>.md", contract)
+        self.assertIn("same `runs/<task-id>/` folder", contract)
+        self.assertIn("including earlier filenames without a", contract)
         self.assertIn("exact revision", contract)
         self.assertIn("material", contract.lower())
+        self.assertIn("File Impact Analysis", contract)
+        self.assertIn("Per-file change breakdown", contract)
+        self.assertIn("DO (In-Scope)", contract)
+        self.assertIn("DO NOT (Out-of-Scope)", contract)
+        self.assertIn("minimalist", contract.lower())
+        self.assertIn("new plan revision", contract.lower())
+        self.assertIn("File Impact Analysis", coordinator)
+        self.assertIn("hard boundary", normalized)
+        self.assertIn("same topic folder", normalized)
+        self.assertIn("plan-rev-<n>-<specific-change>.md", normalized)
+
+        delegation = (
+            SKILL / "references" / "delegation.md"
+        ).read_text(encoding="utf-8")
+        self.assertIn("Stage-specific tools", delegation)
+        self.assertIn("Parallel investigations", delegation)
+        self.assertIn("database", delegation.lower())
+        self.assertIn("web query", delegation.lower())
+        self.assertIn("SonarQube tools", delegation)
 
     def test_runs_are_ignored_and_no_auto_approval_is_configured(self):
         gitignore = (ROOT / ".gitignore").read_text(encoding="utf-8").splitlines()

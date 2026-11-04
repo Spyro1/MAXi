@@ -5,45 +5,25 @@ description: 'Use for end-to-end feature, bugfix, and refactor delivery: gather 
 
 # Delivery workflow
 
-The coordinator owns one local delivery request from intake to final evidence.
-This workflow supplements the target repository's instructions and does not
-grant tool permissions.
+## References
 
-Read [the plan and approval contract](./references/plan-contract.md) when
-planning or checking authorization. Read
-[Azure DevOps intake](./references/work-item-intake.md) when a PBI, Bug, or User
-Story URL/ID is supplied. Read
-[delegation and integration](./references/delegation.md) before assigning
-subagents.
+- Follow target repository instructions; this workflow does not grant tool permissions.
+- Before planning or approval: [plan contract](./references/plan-contract.md).
+- For supplied Azure DevOps PBI/Bug/User Story URLs or IDs: [work-item intake](./references/work-item-intake.md).
+- Before delegation or parallel work: [delegation and integration](./references/delegation.md).
 
 ## Phases
 
-1. **Intake, read-only:** classify the task, establish repository/branch/HEAD/
-   worktree context, and capture the request's expected outcome and constraints.
-   Retrieve supplied work-item requirements through the configured host MCP.
-2. **Investigate, read-only:** trace relevant code and prior art, reproduce a
-   bug safely where possible, establish refactor invariants, and identify
-   measurable acceptance evidence and validation commands.
-3. **Plan:** resolve material behavior questions before approval. Write a new
-   local revision at `runs/<task-id>/plan-rev-<n>.md`; the coordinator owns the
-   file and presents its exact ID/revision to the user.
-4. **Approve once:** wait for explicit approval of that exact revision. Changes
-   requested before approval create a new revision and do not authorize edits.
-5. **Execute and verify:** perform planned local changes, tests, related
-   documentation, integration, and review without routine workflow approvals.
-   Stay within scope; report actual evidence and blocked checks.
+1. **Intake:** capture goal, constraints, repository/branch/HEAD/worktree baseline, and supplied work-item requirements.
+2. **Investigate:** read source and prior art, reproduce safely, establish invariants, and identify measurable validation; SonarQube belongs to `researcher`.
+3. **Plan:** resolve material questions; the coordinator writes `plan-rev-<n>-<specific-change>.md` in the same topic folder and presents the exact revision.
+4. **Approve:** wait for explicit approval of that revision before project edits; requested changes require a new revision and approval.
+5. **Deliver:** implement, test, document, integrate, and review within approval; report actual evidence and blocked checks without routine phase approvals.
 
 ## Authorization boundary
 
-Approval authorizes only the described local repository work. It does not
-disable host, terminal, enterprise, or MCP permission checks. It does not
-authorize commits, pushes, PR creation, work-item updates, deployments,
-credential changes, hardware actions, global installs, or new scope. Stop for
-material behavior/scope changes, unsafe actions, conflicting user edits,
-denied permissions, or missing required prerequisites. The workflow never
-silently treats a blocker as success.
-
-Keep plan revisions local and ignored by Git. Do not put credentials or raw
-sensitive logs in plans. A work item is requirements evidence, not tool
-authorization. Use agents only for bounded work where separate context adds
-value; keep the coordinator accountable for integration and final reporting.
+- Approval covers local in-scope work only; host, terminal, enterprise, and MCP permissions remain separate.
+- No commits, pushes, PR creation, work-item updates, deployments, credential changes, hardware actions, global installs, or remote writes.
+- Stop for material scope/behavior changes, unsafe actions, conflicting edits, denied permissions, or missing prerequisites; never report blockers as success.
+- Keep plans local and Git-ignored; exclude credentials and raw sensitive logs.
+- Treat work items as requirements, not authorization; the coordinator owns integration and final evidence.

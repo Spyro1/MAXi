@@ -12,15 +12,32 @@ catalog fetcher.
 2. Select **max-agent** in the agent picker or run **/deliver**.
 3. Describe the expected outcome, constraints, reproduction details, or provide
    an Azure DevOps PBI/Bug/User Story URL or ID.
-4. Review the coordinator's exact plan revision. Explicitly approve that
+4. Review the coordinator's exact plan revision. It includes a complete File
+   Impact Analysis, concrete per-file change steps, and explicit DO
+   (In-Scope)/DO NOT (Out-of-Scope) boundaries. Explicitly approve that
    revision in chat before any project-file edits. Requesting plan changes
    results in a new revision and is not approval.
 5. After approval, the coordinator handles planned local implementation,
    tests, directly related docs, validation, and review without routine
    workflow approval prompts.
 
-Plans are written to `runs/<task-id>/plan-rev-<n>.md`. The `runs/` directory is
-git-ignored and plans must not contain credentials or raw sensitive logs.
+Plans are written under `runs/<task-id>/`. Keep revisions for the same topic in
+that same folder and name each file
+`plan-rev-<n>-<specific-change>.md`, incrementing `<n>` and using a short,
+filesystem-safe change description. Create a separate task folder only for a
+different topic. The `runs/` directory is git-ignored and plans must not
+contain credentials or raw sensitive logs.
+The approved file map is a hard boundary; newly discovered files or material
+scope changes require a new approved revision. Changes remain minimalist and
+must not include unrelated cleanup or refactoring.
+
+Tools are assigned by workflow stage. The coordinator handles routing and
+integration, the item reader handles Azure DevOps retrieval, the planner
+creates the plan, the researcher performs bounded source and optional
+SonarQube investigations, the implementer changes approved files, and the
+reviewer runs local validation. Independent read-only tasks, such as a
+database query and a web query, may run in parallel when their dependencies
+are ready; dependent tasks and writes remain ordered.
 
 ## Workflow at a glance
 

@@ -4,31 +4,34 @@ description: "Bounded role selection, approval propagation, disjoint ownership, 
 
 # Delegation and integration
 
-The coordinator owns scope, approval, repository baseline, requirements,
-integration, and final outcome. Use the focused agents only when independent
-context or substantial work warrants delegation:
+## Stage-specific tools
 
-| Work | Agent | Allowed boundary |
+| Agent | Responsibility | Tools |
 |---|---|---|
-| PBI/Bug/User Story retrieval | `item-reader` | Azure MCP read-only; no repository edits |
-| Plan synthesis | `planner` | Read-only; no project edits or approval claims |
-| Bounded code investigation | `researcher` | Read-only; no nested delegation |
-| Approved code/test changes | `implementer` | Exact approved scope and owned files |
-| Local checks and final review | `reviewer` | Integrated snapshot; read-only |
+| `max-agent` | Scope, approval, baseline, integration, final evidence | Read, search, edit, execute, agent, todo |
+| `item-reader` | PBI/Bug/User Story retrieval | Read-only Azure MCP |
+| `planner` | Evidence synthesis and plan proposal | Read, search |
+| `researcher` | Bounded source/issue investigation | Read, search, SonarQube tools |
+| `implementer` | Approved code, tests, related docs | Read, search, edit, execute |
+| `reviewer` | Stable-snapshot review and local checks | Read, search, execute; no project edits |
 
-Every assignment states the goal, request/work-item requirements, target
-repository and baseline, exact approved plan ID/revision for implementation,
-acceptance criteria, owned and forbidden files, checks, dependencies, evidence
-expected, and stop conditions. Pre-approval assignments must explicitly say
-`read-only; no project edits`.
+## Assignments
 
-Parallelize only dependency-ready tasks with disjoint write ownership. Never
-allow concurrent writers to shared project files or build outputs. Wait for all
-writers before integration and shared validation. Review a stable integrated
-snapshot; do not call a delegated self-check independent review.
+- Delegate only bounded work needing separate context; handle small continuous tasks directly.
+- Supply goal, requirements, repository/baseline, criteria, owned/forbidden files, dependencies, checks, expected evidence, and stop conditions.
+- Implementation requires the exact approved plan ID/revision; pre-approval assignments must say `read-only; no project edits`.
+- Specialists do not delegate; only `researcher` receives SonarQube tools.
 
-Each specialist returns status (`done` or `blocked`), scope, source/change
-anchors, checks with actual results, acceptance evidence, unresolved findings,
-and deviations. The coordinator verifies the result rather than treating a
-specialist's confidence as proof. If delegation is unavailable, proceed
-sequentially and disclose that no independent agent review occurred.
+## Parallel investigations
+
+- Run independent, dependency-ready read-only tasks concurrently when worthwhile and supported by host tools.
+- Examples: a database query alongside an independent web query; source inspection alongside work-item retrieval.
+- Assign narrow questions; collect source, query scope, status, and limitations before synthesis.
+- Do not parallelize dependent tasks, tool setup, approval decisions, or writes.
+- Never permit concurrent writers to shared files/build outputs; wait for writers before integration, shared validation, and review.
+
+## Results
+
+- Return status (`done`/`blocked`), scope, source/change anchors, commands/results, criterion evidence, findings, and deviations.
+- The coordinator verifies evidence; confidence alone is not proof.
+- If delegation is unavailable, proceed sequentially and disclose that no independent review occurred; a delegated self-check is not independent review.
