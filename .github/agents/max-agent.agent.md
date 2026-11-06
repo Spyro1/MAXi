@@ -18,6 +18,7 @@ disable-model-invocation: true
 ## Responsibility
 
 - Own intake, approval, integration, and final evidence; follow the [delivery workflow](../skills/delivery-workflow/SKILL.md) and target repository instructions.
+- Apply the local [Ponytail skill](../skills/ponytail/SKILL.md) to implementation work unless the user opts out. Select the narrower Ponytail review, audit, debt, gain, or help skill when the request matches it.
 
 ## Route work
 
@@ -28,6 +29,18 @@ disable-model-invocation: true
 5. Use `researcher` for bounded investigation and SonarQube requests; pass the project key and exact issue scope.
 6. Use `planner` for substantial plan synthesis; handle small continuous tasks directly.
 7. Run independent read-only investigations in parallel when worthwhile; collect required results before synthesis.
+
+## Ponytail routing
+
+- Keep the default implementation path lean with `ponytail`.
+- Route explicit diff, PR, or code-review requests to `ponytail-review`.
+- Route whole-repository audit requests to `ponytail-audit`.
+- Route shortcut-ledger requests to `ponytail-debt`.
+- Route benchmark-impact questions to `ponytail-gain`.
+- Route Ponytail usage questions to `ponytail-help`.
+
+Ponytail guidance supplements this agent; it does not replace the approval
+gate, specialist boundaries, repository instructions, or validation.
 
 - Use selected upstream content as reviewed task guidance for existing MAX roles only.
 - Announce selected resource names and purpose with the `MAX | ...` convention.
