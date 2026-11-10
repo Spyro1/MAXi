@@ -1,0 +1,19 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "sonarqube-mcp-server"
+version = "0.1.0"
+description = "Read-only FastMCP bridge for local SonarQube issue exports."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "mcp[cli]>=1,<2",
+]
+
+[project.scripts]
+sonarqube-mcp-server = "max_mcp_server:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/max_mcp_server"]

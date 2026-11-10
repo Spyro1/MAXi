@@ -1,5 +1,47 @@
 # MAX Agentic Delivery Workflow
 
+## Local SonarQube MCP bridge
+
+The repository includes a read-only Python FastMCP bridge with a bundled
+SonarQube fetcher. Python 3.11 or newer and
+[`uv`](https://docs.astral.sh/uv/) are required.
+
+Install the project and its MCP CLI dependency:
+
+```powershell
+uv sync
+```
+
+Provide `SONAR_TOKEN` through the secure VS Code MCP input. Configure the
+following server environment variables explicitly:
+
+- `SONARQUBE_HOST`
+- `SONARQUBE_PROJECT_UUID`
+- `SONARQUBE_PAGE_SIZE`
+- `SONARQUBE_REQUEST_TIMEOUT_SECONDS`
+- `SONARQUBE_OUTPUT_DIR`
+
+The bundled `max_mcp_server.fetch_sonar_issues` module exposes the existing
+fetcher's local SQLite contract without requiring a CMC checkout:
+
+```powershell
+uv run sonarqube-mcp-server
+```
+
+- `fetch_sonar_issues(branch)` fetches the branch into its deterministic local
+  SQLite export.
+- `get_sonar_schema(branch)` describes the generated tables.
+- `query_sonar_sql(branch, sql, parameters, max_rows)` runs one bounded,
+  parameterized, read-only `SELECT`, `WITH`, or `EXPLAIN` statement.
+
+Tokens are inherited by the server and are never tool arguments, logged, or
+returned. The `sonarqube-local` agent uses this bridge and does not execute
+Python or the fetch script directly. Database access is restricted to the
+fetcher-generated branch file beneath `SONARQUBE_OUTPUT_DIR`.
+
+The bundled fetcher is maintained in MAX and does not automatically receive
+future changes made to the CMC source fetcher.
+
 This repository contains a small, project-neutral VS Code/Copilot workflow for
 delivering features, bug fixes, and refactors from requirements through local
 implementation and verification. It adapts MAI's plan-first approval pattern
@@ -10,7 +52,7 @@ catalog guidance without installing or registering it.
 ## Start
 
 1. Open the `C:\MAX` repository folder in a supported VS Code/Copilot host.
-2. Select **max-agent** in the agent picker or run **/deliver**.
+2. Select **max-agent** in the agent picker, or run **/plan** or **/build**.
 3. Describe the expected outcome, constraints, reproduction details, or provide
    an Azure DevOps PBI/Bug/User Story URL or ID.
 4. Review the coordinator's exact plan revision. It includes a complete File
@@ -22,12 +64,17 @@ catalog guidance without installing or registering it.
    tests, directly related docs, validation, and review without routine
    workflow approval prompts.
 
-Plans are written under `runs/<task-id>/`. Keep revisions for the same topic in
-that same folder and name each file
-`plan-rev-<n>-<specific-change>.md`, incrementing `<n>` and using a short,
-filesystem-safe change description. Create a separate task folder only for a
-different topic. The `runs/` directory is git-ignored and plans must not
-contain credentials or raw sensitive logs.
+Plans are written under `work/<topic>/`. Keep revisions for the same topic in
+that same folder and keep one stable file named
+`plan-<specific-change>.md`; increment the top-level `revision` metadata for
+updates and never create `plan-rev-*` files. Create a separate topic folder
+only for a different topic. Topic folders are git-ignored; the tracked
+[work board](work/README.md) records cross-topic status, while each plan file
+records its own stages, tasks, checkboxes, current stage, and evidence.
+Use `/max-build next` for one stage, `/max-build <stage-number>` for a chosen
+stage, `/max-build through <stage>` for a bounded run, or `/max-build all` for
+all remaining stages.
+Plans must not contain credentials or raw sensitive logs.
 The approved file map is a hard boundary; newly discovered files or material
 scope changes require a new approved revision. Changes remain minimalist and
 must not include unrelated cleanup or refactoring.
@@ -39,6 +86,13 @@ SonarQube investigations, the implementer changes approved files, and the
 reviewer runs local validation. Independent read-only tasks, such as a
 database query and a web query, may run in parallel when their dependencies
 are ready; dependent tasks and writes remain ordered.
+
+## Explicit plan and build
+
+- **/plan** uses [max-plan](.github/skills/max-plan/SKILL.md) to create or update a stable plan with metadata revisions, fixed contracts, staged tasks, dependencies, checks, and open questions.
+- **/build** uses [max-build](.github/skills/max-build/SKILL.md) to execute an approved plan by dependency-ready stages, serialize shared hotspots, update the board, and stop at stage gates.
+- The workflow is intentionally two-step: **/plan** creates the approved plan;
+   **/build** executes its staged implementation, validation, and review.
 
 ## Workflow at a glance
 

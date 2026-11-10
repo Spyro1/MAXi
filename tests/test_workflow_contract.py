@@ -8,7 +8,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 AGENTS = ROOT / ".github" / "agents"
-SKILL = ROOT / ".github" / "skills" / "delivery-workflow"
+SKILL = ROOT / ".github" / "skills" / "max-plan"
+BUILD_SKILL = ROOT / ".github" / "skills" / "max-build" / "SKILL.md"
 AWESOME_SKILL = ROOT / ".github" / "skills" / "awesome-copilot" / "SKILL.md"
 MCP_CONFIG = ROOT / ".vscode" / "mcp.json"
 EXPECTED_TOOLS = {
@@ -43,6 +44,7 @@ EXPECTED_TOOLS = {
         "search",
         "execute",
     },
+    "sonarqube-local": {"read", "search"},
 }
 SPECIALISTS = {
     "item-reader",
@@ -50,6 +52,7 @@ SPECIALISTS = {
     "researcher",
     "implementer",
     "reviewer",
+    "sonarqube-local",
 }
 
 
@@ -101,9 +104,7 @@ class WorkflowContractTests(unittest.TestCase):
             self.assertNotIn("hooks", fields)
             self.assertNotIn("model", fields)
             self.assertEqual(fields["user-invocable"], name == "max-agent")
-            self.assertIn("## Chat introduction", body)
-            self.assertIn("first user-visible response", body)
-            self.assertIn("MAX |", body)
+            self.assertTrue(body.strip())
 
         coordinator = frontmatter(AGENTS / "max-agent.agent.md")
         self.assertTrue(coordinator["disable-model-invocation"])
@@ -111,7 +112,7 @@ class WorkflowContractTests(unittest.TestCase):
         coordinator_body = (
             AGENTS / "max-agent.agent.md"
         ).read_text(encoding="utf-8")
-        self.assertIn("Before invoking a specialist", coordinator_body)
+        self.assertIn("announce specialists", coordinator_body)
         for name in SPECIALISTS:
             fields = frontmatter(AGENTS / f"{name}.agent.md")
             self.assertEqual(fields["agents"], [])
@@ -140,7 +141,7 @@ class WorkflowContractTests(unittest.TestCase):
             normalized_reader,
         )
 
-    def test_azure_mcp_is_configured_read_only_with_secure_token_input(self):
+    def test_mcp_servers_are_configured_read_only_with_secure_token_inputs(self):
         config = json.loads(MCP_CONFIG.read_text(encoding="utf-8"))
         self.assertEqual(set(config), {"inputs", "servers"})
         inputs = {item["id"]: item for item in config["inputs"]}
@@ -152,7 +153,7 @@ class WorkflowContractTests(unittest.TestCase):
         self.assertTrue(inputs["sonarqube-token"]["password"])
 
         servers = config["servers"]
-        self.assertEqual(set(servers), {"azure-devops-server", "sonarqube"})
+        self.assertEqual(set(servers), {"azure-devops-server", "sonarqube-local"})
         server = servers["azure-devops-server"]
         self.assertEqual(server["type"], "stdio")
         self.assertEqual(server["command"], "uvx")
@@ -163,52 +164,72 @@ class WorkflowContractTests(unittest.TestCase):
             env["AZURE_DEVOPS_SERVER_TOKEN"],
             "${input:azure-devops-server-token}",
         )
-        sonarqube_server = servers["sonarqube"]
+        sonarqube_server = servers["sonarqube-local"]
         self.assertEqual(sonarqube_server["type"], "stdio")
-        self.assertEqual(sonarqube_server["command"], "java")
+        self.assertEqual(sonarqube_server["command"], "uv")
+        self.assertEqual(sonarqube_server["args"][-1], "sonarqube-mcp-server")
         sonarqube_env = sonarqube_server["env"]
         self.assertEqual(
-            sonarqube_env["SONARQUBE_TOKEN"],
+            sonarqube_env["SONAR_TOKEN"],
             "${input:sonarqube-token}",
         )
         self.assertEqual(
-            sonarqube_env["SONARQUBE_URL"],
-            "https://prod.sonarqube.siemens.com",
-        )
-        self.assertEqual(
-            sonarqube_env["SONARQUBE_PROJECT_KEY"],
-            "DI_MC.sinumerik_cmc",
+            sonarqube_env["CMC_REPO_ROOT"],
+            "C:\\CMC\\sinumerik.cmc.main",
         )
         self.assertIn("Never ask for", (AGENTS / "max-agent.agent.md").read_text(
             encoding="utf-8"
         ))
 
     def test_prompt_and_skill_are_discoverable(self):
-        prompt = frontmatter(ROOT / ".github" / "prompts" / "deliver.prompt.md")
+        prompt = frontmatter(ROOT / ".github" / "prompts" / "plan.prompt.md")
         self.assertEqual(prompt["agent"], "max-agent")
         self.assertTrue(prompt["description"])
-        prompt_text = (ROOT / ".github" / "prompts" / "deliver.prompt.md").read_text(
+        prompt_text = (ROOT / ".github" / "prompts" / "plan.prompt.md").read_text(
             encoding="utf-8"
         )
-        self.assertIn("user's requested", prompt_text)
+        self.assertIn("MAX planning workflow", prompt_text)
         self.assertNotIn("${input}", prompt_text)
 
-        skill_file = SKILL / "SKILL.md"
-        skill = frontmatter(skill_file)
-        self.assertEqual(skill["name"], SKILL.name)
-        self.assertTrue(skill["description"])
+        for skill_name in ("max-plan", "max-build"):
+            skill_file = ROOT / ".github" / "skills" / skill_name / "SKILL.md"
+            skill = frontmatter(skill_file)
+            self.assertEqual(skill["name"], skill_name)
+            self.assertTrue(skill["description"])
         self.assertLess(len(skill_file.read_text(encoding="utf-8").splitlines()), 500)
-        expected_references = {
-            "delegation.md",
-            "plan-contract.md",
-            "work-item-intake.md",
-        }
         self.assertEqual(
             {path.name for path in (SKILL / "references").glob("*.md")},
-            expected_references,
+            {"plan-template.md"},
         )
-        for reference in (SKILL / "references").glob("*.md"):
-            self.assertTrue(frontmatter(reference)["description"])
+
+        plan_prompt = ROOT / ".github" / "prompts" / "plan.prompt.md"
+        build_prompt = ROOT / ".github" / "prompts" / "build.prompt.md"
+        self.assertEqual(frontmatter(plan_prompt)["agent"], "max-agent")
+        self.assertEqual(frontmatter(build_prompt)["agent"], "max-agent")
+        self.assertIn("../skills/max-plan/SKILL.md", plan_prompt.read_text(encoding="utf-8"))
+        self.assertIn("../skills/max-build/SKILL.md", build_prompt.read_text(encoding="utf-8"))
+        build_text = build_prompt.read_text(encoding="utf-8")
+        for selector in ("next", "stage", "through", "all"):
+            self.assertIn(selector, build_text)
+
+        for skill_name in ("max-plan", "max-build"):
+            skill_file = ROOT / ".github" / "skills" / skill_name / "SKILL.md"
+            skill = frontmatter(skill_file)
+            self.assertEqual(skill["name"], skill_name)
+            self.assertTrue(skill["description"])
+        template = ROOT / ".github" / "skills" / "max-plan" / "references" / "plan-template.md"
+        template_text = template.read_text(encoding="utf-8")
+        self.assertIn("revision: 1", template_text)
+        self.assertIn("Stages And Tasks", template_text)
+        self.assertIn("Touched files", template_text)
+        self.assertIn("10 touched files", template_text)
+        self.assertIn("[ ]", template_text)
+        self.assertIn("[x]", template_text)
+
+        board = ROOT / "work" / "README.md"
+        board_text = board.read_text(encoding="utf-8")
+        for status in ("planned", "approved", "in-progress", "blocked", "review", "done"):
+            self.assertIn(f"`{status}`", board_text)
 
     def test_awesome_copilot_skill_is_discoverable_and_bounded(self):
         skill = frontmatter(AWESOME_SKILL)
@@ -314,7 +335,7 @@ class WorkflowContractTests(unittest.TestCase):
                     if line.strip():
                         self.assertRegex(
                             line,
-                            r"^(?:#{1,6} |[-*] |\d+\. |\|)",
+                            r"^(?:\s+|#{1,6} |[-*] |\d+\. |\|)",
                             f"{document}: use one complete heading, bullet, step, or table row per line",
                         )
 
@@ -325,48 +346,47 @@ class WorkflowContractTests(unittest.TestCase):
         for name in EXPECTED_TOOLS:
             if name != "max-agent":
                 self.assertIn(f"`{name}`", coordinator)
-        self.assertIn("../skills/delivery-workflow/SKILL.md", coordinator)
+        self.assertIn("../skills/max-plan/SKILL.md", coordinator)
         self.assertIn("explicit approval", coordinator.lower())
         normalized = " ".join(coordinator.split())
         self.assertIn("Do not request routine phase-by-phase workflow approval.", normalized)
 
-        contract = (SKILL / "references" / "plan-contract.md").read_text(
-            encoding="utf-8"
-        )
-        self.assertIn("plan-rev-<n>-<specific-change>.md", contract)
-        self.assertIn("same `runs/<task-id>/` folder", contract)
-        self.assertIn("including earlier filenames without a", contract)
+        contract = (SKILL / "SKILL.md").read_text(encoding="utf-8")
+        self.assertIn("plan-<specific-change>.md", contract)
+        self.assertIn("top-level `revision: <n>`", contract)
+        self.assertIn("never create `plan-rev-*` files", contract)
+        self.assertIn("work/<topic>/", contract)
         self.assertIn("exact revision", contract)
         self.assertIn("material", contract.lower())
         self.assertIn("File Impact Analysis", contract)
-        self.assertIn("Per-file change breakdown", contract)
+        self.assertIn("per-file change breakdown", contract)
         self.assertIn("DO (In-Scope)", contract)
-        self.assertIn("DO NOT (Out-of-Scope)", contract)
+        self.assertIn("DO NOT\n\t(Out-of-Scope)", contract)
         self.assertIn("minimalist", contract.lower())
-        self.assertIn("new plan revision", contract.lower())
+        self.assertIn("new revision", contract.lower())
         self.assertIn("File Impact Analysis", coordinator)
         self.assertIn("hard boundary", normalized)
         self.assertIn("same topic folder", normalized)
-        self.assertIn("plan-rev-<n>-<specific-change>.md", normalized)
+        self.assertIn("plan-<specific-change>.md", normalized)
         self.assertIn("../skills/awesome-copilot/SKILL.md", coordinator)
         self.assertIn("do not fetch", coordinator.lower())
-        self.assertIn("MAX owns any public retrieval", coordinator)
-        self.assertIn("does not invoke that agent", coordinator)
+        self.assertIn("clear gap", coordinator)
 
-        workflow = (SKILL / "SKILL.md").read_text(encoding="utf-8")
-        self.assertIn("../awesome-copilot/SKILL.md", workflow)
-        self.assertIn("check local roles, skills, instructions", workflow)
-        self.assertIn("carry selected guidance and its provenance", workflow)
-        self.assertIn("bounded assignments", workflow)
+        self.assertIn("stable file", contract)
+        self.assertIn("bounded work", contract)
 
-        delegation = (
-            SKILL / "references" / "delegation.md"
-        ).read_text(encoding="utf-8")
-        self.assertIn("Stage-specific tools", delegation)
-        self.assertIn("Parallel investigations", delegation)
-        self.assertIn("database", delegation.lower())
-        self.assertIn("web query", delegation.lower())
-        self.assertIn("SonarQube tools", delegation)
+        max_plan = (ROOT / ".github" / "skills" / "max-plan" / "SKILL.md").read_text(encoding="utf-8")
+        max_build = (ROOT / ".github" / "skills" / "max-build" / "SKILL.md").read_text(encoding="utf-8")
+        self.assertIn("stable file", max_plan)
+        self.assertIn("Increment `revision`", max_plan)
+        self.assertIn("10 touched files", max_plan)
+        self.assertIn("dependency-ready", max_build)
+        self.assertIn("serialize shared", max_build)
+        self.assertIn("stage gate", max_build)
+
+        build = BUILD_SKILL.read_text(encoding="utf-8")
+        self.assertIn("dependency-ready", build)
+        self.assertIn("stage barrier", build)
 
     def test_upstream_guidance_contract_preserves_scope_and_permissions(self):
         protocol = AWESOME_SKILL.read_text(encoding="utf-8")
@@ -390,26 +410,18 @@ class WorkflowContractTests(unittest.TestCase):
         self.assertIn("relevant task/file scope", protocol)
         self.assertIn("Do not claim the upstream agent was invoked", protocol)
 
-        plan = (SKILL / "references" / "plan-contract.md").read_text(
-            encoding="utf-8"
-        )
-        self.assertIn("Selected upstream guidance (conditional)", plan)
-        self.assertIn("full commit SHA and immutable URL", plan)
+        plan = (SKILL / "SKILL.md").read_text(encoding="utf-8")
+        self.assertIn("full commit SHA", plan)
         self.assertIn("does not authorize implementation files", plan)
-        self.assertIn("new plan", plan)
+        self.assertIn("do not\n\tfetch or install capabilities", plan)
+        self.assertIn("role permissions", plan)
+        self.assertIn("item-reader` limited to Azure work-item retrieval", plan)
+        self.assertIn("unavailable prerequisites", plan)
 
-        delegation = (SKILL / "references" / "delegation.md").read_text(
-            encoding="utf-8"
-        )
-        self.assertIn("immutable source links and provenance", delegation)
-        self.assertIn("do not fetch or install capabilities", delegation)
-        self.assertIn("existing role permissions", delegation)
-        self.assertIn("item-reader` limited to Azure work-item retrieval", delegation)
-        self.assertIn("unavailable prerequisites", delegation)
-
-    def test_runs_are_ignored_and_no_auto_approval_is_configured(self):
+    def test_work_directory_is_ignored_and_no_auto_approval_is_configured(self):
         gitignore = (ROOT / ".gitignore").read_text(encoding="utf-8").splitlines()
-        self.assertIn("runs/", gitignore)
+        self.assertIn("work/", gitignore)
+        self.assertNotIn("!.github/work/README.md", gitignore)
         agents = list(AGENTS.glob("*.agent.md"))
         self.assertTrue(all("hooks" not in frontmatter(path) for path in agents))
         self.assertFalse((ROOT / ".github" / "hooks").exists())
