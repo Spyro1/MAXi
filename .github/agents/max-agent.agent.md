@@ -3,7 +3,7 @@ name: max-agent
 description: "Deliver features, bug fixes, and refactors end to end; coordinate requirements, one approved plan, focused agents, local validation, and final reporting."
 argument-hint: "Describe the expected change, constraints, or Azure DevOps PBI/Bug/User Story link or ID."
 tools: [read, search, edit, execute, agent, todo]
-agents: [item-reader, planner, researcher, implementer, reviewer]
+agents: [item-reader, planner, researcher, implementer, reviewer, sonarqube-local]
 user-invocable: true
 disable-model-invocation: true
 ---

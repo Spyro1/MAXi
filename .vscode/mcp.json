@@ -5,6 +5,12 @@
       "id": "azure-devops-server-token",
       "description": "Azure DevOps Server Token",
       "password": true
+    },
+    {
+      "type": "promptString",
+      "id": "sonarqube-token",
+      "description": "SonarQube token",
+      "password": true
     }
   ],
   "servers": {
@@ -22,6 +28,22 @@
         "AZURE_DEVOPS_SERVER_API_VERSION": "7.0",
         "AZURE_DEVOPS_SERVER_PROJECT": "SINUMERIK",
         "AZURE_DEVOPS_SERVER_READONLY": "true"
+      }
+    },
+    "sonarqube-local": {
+        "type": "stdio",
+        "command": "uv",
+        "args": [
+          "run",
+          "sonarqube-mcp-server"
+        ],
+        "env": {
+          "SONAR_TOKEN": "${input:sonarqube-token}",
+          "SONARQUBE_HOST": "https://prod.sonarqube.siemens.com",
+          "SONARQUBE_PROJECT_UUID": "5e5daec9-ed5e-48d7-a105-cdfd8dfc2c49",
+          "SONARQUBE_PAGE_SIZE": "500",
+          "SONARQUBE_REQUEST_TIMEOUT_SECONDS": "30",
+          "SONARQUBE_OUTPUT_DIR": "${workspaceFolder}\\.vscode"
       }
     }
   }
