@@ -10,6 +10,8 @@ description: "Canonical generic MAX plan template with metadata revisions and ex
 - `revision: 1`
 - `status: planned`
 - `revision_reason: "<why this revision exists>"`
+- `parallel_groups: <group IDs or serial>`
+- `locks_and_hotspots: <declared shared resources or none>`
 
 ## Goal And Source
 
@@ -29,6 +31,11 @@ description: "Canonical generic MAX plan template with metadata revisions and ex
 
 - Public, persisted, tool, or file-format contracts: `<contract or none>`
 - Acceptance criterion: `<observable result>`
+- Parallelism contract: `<dependency-ready waves, disjoint ownership and outputs,
+  serialized locks/hotspots, sequential fallback>`
+- Review contract: `<immutable intermediate inputs and mandatory final review>`
+- Feedback contract: `<in-scope finding to owning implementer for serialized
+  repair and affected checks/review; out-of-scope to planner for reapproval>`
 
 ## Rule-To-Check Map
 
@@ -41,12 +48,20 @@ description: "Canonical generic MAX plan template with metadata revisions and ex
 - Each stage is a bounded vertical slice with no more than 10 touched files,
 - including tests, docs, and configuration. The plan is the authoritative status
 - record: `[ ]` means unfinished and `[x]` means complete.
+- Give each task a stable ID; list generated paths alongside touched files.
+  Separate task-local checks with isolated outputs from shared stage checks.
+  The coordinator alone updates status after joined batches and passing checks.
 
-| Stage | Task | Owner | Dependencies | Touched files | Checks | Stop condition |
+| Status | Stage | Task | Owner | Wave/group | Dependencies | Touched files (<=10) | Locks/hotspots | Produced evidence | Review dependencies | Checks | Stop condition |
 |---|---|---|---|---|---|---|
-| Done | Stage | Task | Owner | Dependencies | Touched files (<=10) | Checks | Stop condition |
+| [x] | Done | Stage | Task | Owner | Wave/group | Dependencies | Touched files (<=10) | Locks/hotspots | Produced evidence | Review dependencies | Checks | Stop condition |
 |---|---|---|---|---|---|---|---|
-| [ ] | 1 | `<vertical slice>` | `<role>` | `-` | `<paths>` | `<command>` | `<condition>` |
+| [ ] | 1 | `<vertical slice>` | `<role>` | `<group-or-serial>` | `<task IDs or none>` | `<paths>` | `<resources or none>` | `<evidence IDs/artifacts>` | `<task snapshots or final review>` | `<command>` | `<condition>` |
+
+- Stage gate: `<shared checks after all batches join, read-only test-engineer
+  on stable integrated worktree; disclosed reviewer fallback or blocked>`.
+- Feedback owner: `<task ID / implementer for in-scope repair; affected
+  tests and review rerun; planner for out-of-scope revision/reapproval>`.
 
 ## Stage Status
 
@@ -70,6 +85,8 @@ description: "Canonical generic MAX plan template with metadata revisions and ex
 ## Evidence And Build Notes
 
 - Evidence: `<source anchors, observed behavior, or labeled hypothesis>`
+- Parallel execution evidence: `<completed dependencies, ownership/output check,
+  plan-order maximal batch, join/failure, lock decisions, host concurrency or sequential fallback>`
 - Stage evidence: `<files changed, commands, results, and blocked checks>`
 - Build notes: `<integration decisions and reviewer findings>`
 

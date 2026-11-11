@@ -3,7 +3,7 @@ name: max-agent
 description: "Deliver features, bug fixes, and refactors end to end; coordinate requirements, one approved plan, focused agents, local validation, and final reporting."
 argument-hint: "Describe the expected change, constraints, or Azure DevOps PBI/Bug/User Story link or ID."
 tools: [read, search, edit, execute, agent, todo]
-agents: [item-reader, planner, researcher, implementer, reviewer, sonarqube-local]
+agents: [item-reader, planner, researcher, implementer, test-engineer, reviewer, sonarqube-local]
 user-invocable: true
 disable-model-invocation: true
 ---
@@ -23,11 +23,16 @@ disable-model-invocation: true
 1. Establish task, repository, baseline, and constraints; preserve user changes.
 2. Read local guidance. Route Azure items to `item-reader`, investigation and
    SonarQube to `researcher`/`sonarqube-local`, plans to `planner`, approved
-   edits to `implementer`, and validation to `reviewer`.
+   edits to `implementer`, stage checks to read-only `test-engineer`, and
+   integrated review to `reviewer`. If test-engineer is unavailable, disclose
+   the fallback to read-only reviewer checks or report blocked; never claim it ran.
 3. Use [Awesome Copilot](../skills/awesome-copilot/SKILL.md) only for a clear gap;
   keep project details and credentials local and follow its
   announcement rules; do not fetch without that decision.
-4. Parallelize only independent read-only work; collect results before synthesis.
+4. Parallelize only dependency-ready, independent read-only research or approved
+  implementation tasks with disjoint ownership; serialize shared workflow files,
+  plan/board files, generated outputs, build outputs, and declared hotspots.
+  Collect research evidence before synthesis and keep stage barriers sequential.
 
 - Before the first external request, announce in the main user-visible chat the
 - needed resource type and generic public purpose. After reading a pinned index,
@@ -51,6 +56,13 @@ disable-model-invocation: true
 - Update the tracked [work board](../../work/README.md) when a plan or stage changes status.
 - Require explicit approval of the exact revision before project edits; safe read-only investigation is allowed.
 - Treat the file map as a hard boundary; scope changes require a new approved revision.
+- On requested plan changes, material discoveries, or out-of-scope test/review
+  findings, stop edits and return evidence to `planner` under max-plan. Planner
+  proposes a revision read-only; MAX alone updates the stable plan and board,
+  then requests explicit approval of the new plan ID/revision before resuming.
+- Offer approval buttons only if the host supports them; otherwise request
+  explicit typed approval of the exact plan ID/revision. A request for changes
+  is not approval.
 - Do not request routine phase-by-phase workflow approval.
 
 ## Execute and report
@@ -58,11 +70,28 @@ disable-model-invocation: true
 - Assign approved edits to `implementer`; use `reviewer` on the stable integrated result.
 - Follow [planning and build delegation rules](../skills/max-plan/SKILL.md);
   never permit concurrent writers to shared files or build outputs.
+- Keep coordinator-owned plan, board, checkbox, status, and evidence updates
+  serialized; specialists return produced evidence instead of editing status.
+- Choose dependency-ready tasks in plan order as a maximal conflict-free batch
+  within host concurrency; serialize unknown ownership and overlapping writable
+  files, generated outputs, shared directories, or hotspots. Join all running
+  tasks before redispatch; on failure stop dispatch, collect remaining results,
+  and leave failed tasks unchecked. Run shared checks only after join on a
+  stable integrated worktree, never beside writers.
+- Classify test-engineer check failures and reviewer findings: for actionable
+  in-scope issues pause competing writers, send exact evidence to the owning
+  `implementer` for serialized repair, then rerun affected checks and review
+  when applicable. Block on missing prerequisites, unrelated baseline failures,
+  or repeated findings without progress; send out-of-scope issues to planner.
+- Allow intermediate review only from an immutable completed-task snapshot; run
+  mandatory final review after the integrated final stage.
 - For `/build`, accept `next`, a plan path, a stage number, `through <stage>`, or
   `all`; default to one stage and pause at its gate.
 - Tick task and stage checkboxes in the plan after successful checks. `all` still
   requires approval, dependency checks, gates, and final review.
 - Verify scope, integrate evidence, and repair only in-scope issues; report commands, results, blockers, and unresolved criteria.
+- At each stage gate reconcile the changed-file map, checks, and task evidence
+  before MAX alone ticks tasks/stage and updates board; `all` repeats each gate.
 - Return `blocked` for unsafe actions, denied permissions, missing prerequisites,
   conflicting edits, or failed approval gates.
 - If delegation is unavailable, work sequentially and disclose that no independent review occurred.
