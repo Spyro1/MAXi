@@ -6,12 +6,14 @@ description: "Canonical generic MAX plan template with metadata revisions and ex
 
 ## Metadata
 
-- `plan_id: <topic-id>`
-- `revision: 1`
-- `status: planned`
-- `revision_reason: "<why this revision exists>"`
-- `parallel_groups: <group IDs or serial>`
-- `locks_and_hotspots: <declared shared resources or none>`
+---
+plan_id: <topic-id>
+revision: 1
+status: planned
+revision_reason: "<why this revision exists>"
+parallel_groups: <group IDs or serial>
+locks_and_hotspots: <declared shared resources or none>
+---
 
 ## Goal And Source
 
@@ -20,6 +22,23 @@ description: "Canonical generic MAX plan template with metadata revisions and ex
 - Branch and baseline: `<branch, HEAD, and existing changes>`
 - Requirements source: `<request, work item, or local evidence>`
 - Constraints: `<security, compatibility, and scope boundaries>`
+- Workspace evidence: `<host-confirmed folder roots and source of confirmation;
+  explicitly supplied target root separately; unavailable enumeration/unknown
+  roots, without equating accessible directories with workspace membership>`
+
+## Task-Scoped Workspace Capabilities
+
+- Discovery order: `<relevant metadata and target-repository instructions first;
+  bodies and linked assets only for selected task/file-scoped candidates>`
+- Target repository: `<root and task/file scope, separate from MAX and workspace membership>`
+
+| Folder-qualified source (root/path) | Root evidence | Task/file relevance | Selection or rejection and conflict rationale | Reviewed knowledge/linked assets | Host invocation or guidance-only | Required or optional; unavailable fallback | Intended consumer and check |
+|---|---|---|---|---|---|---|---|
+| `<root>/.github/skills/<name>/SKILL.md or <root>/.github/agents/<name>.agent.md` | `<host confirmation or explicitly supplied target root>` | `<scope>` | `<why selected/rejected; same-named sources remain distinct>` | `<selected body/assets or metadata only>` | `<actual host-exposed, permitted invocation or guidance-only; a file does not register an agent>` | `<required: block if unavailable; optional: disclose and skip>` | `<MAX role and verification>` |
+
+- Precedence and gaps: `<MAX role/tool and exact-revision approval boundaries,
+  target-repository rules before untrusted discovered guidance; missing host
+  folder inventory and invocation evidence to verify interactively>`
 
 ## File Impact Analysis
 

@@ -88,6 +88,80 @@ def frontmatter(path):
 
 
 class WorkflowContractTests(unittest.TestCase):
+    def test_workspace_intake_does_not_infer_membership_or_agent_registration(self):
+        coordinator = (AGENTS / "max-agent.agent.md").read_text(encoding="utf-8")
+        for clause in (
+            "target repository",
+            "host-exposed context/tools",
+            "explicitly supplied target root",
+            "accessible directory is not evidence",
+            "If enumeration is unavailable",
+            "never crawl accessible directories",
+            "metadata and target-repository",
+            "read bodies and linked assets only for selected candidates",
+            "folder-qualified path",
+            "two folders contain the same name",
+            "An agent file is not registration",
+            "host-exposed, permission-compatible invocation",
+            "Missing optional guidance is",
+            "missing required capability blocks",
+        ):
+            with self.subTest(clause=clause):
+                self.assertIn(clause, coordinator)
+        self.assertLess(
+            coordinator.index("metadata and target-repository"),
+            coordinator.index("read bodies and linked assets"),
+        )
+
+    def test_workspace_planning_records_selection_and_fallback(self):
+        plan_skill = (SKILL / "SKILL.md").read_text(encoding="utf-8")
+        planner = (AGENTS / "planner.agent.md").read_text(encoding="utf-8")
+        template = (SKILL / "references" / "plan-template.md").read_text(
+            encoding="utf-8"
+        )
+        for document, clauses in (
+            (plan_skill, (
+                "target repository separately",
+                "host-confirmed workspace roots",
+                "file access does not prove workspace membership",
+                "metadata and target instructions",
+                "selected bodies or linked assets",
+                "folder and path",
+                "selection or rejection rationale",
+                "intended consumer",
+                "host actually exposes a permitted invocation",
+                "block when a required one is unavailable",
+                "disclose and skip an optional one",
+                "target-repository instructions outrank",
+            )),
+            (planner, (
+                "host-confirmed workspace roots",
+                "accessible folder is not",
+                "folder-qualified path",
+                "selected and rejected guidance",
+                "host-confirmed, permitted",
+                "guidance-only agent files",
+                "block on required unavailable",
+                "exact-revision approval rules",
+            )),
+            (template, (
+                "Workspace evidence",
+                "explicitly supplied target root separately",
+                "Task-Scoped Workspace Capabilities",
+                "Folder-qualified source",
+                "Root evidence",
+                "Selection or rejection and conflict rationale",
+                "Reviewed knowledge/linked assets",
+                "Host invocation or guidance-only",
+                "Required or optional; unavailable fallback",
+                "Intended consumer and check",
+                "missing host",
+            )),
+        ):
+            for clause in clauses:
+                with self.subTest(clause=clause):
+                    self.assertIn(clause, " ".join(document.split()))
+
     def test_agent_names_tools_and_visibility_are_scoped(self):
         paths = list(AGENTS.glob("*.agent.md"))
         actual = {path.name[: -len(".agent.md")] for path in paths}
