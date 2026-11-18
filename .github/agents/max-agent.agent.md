@@ -1,7 +1,7 @@
 ---
 name: max-agent
 description: "Deliver features, bug fixes, and refactors end to end; coordinate requirements, one approved plan, focused agents, local validation, and final reporting."
-argument-hint: "Describe the expected change, constraints, or Azure DevOps PBI/Bug/User Story link or ID."
+argument-hint: "Describe the work in plain language, or use /plan or /max-build <selector>."
 tools: [read, search, edit, execute, agent, todo]
 agents: [item-reader, planner, researcher, implementer, test-engineer, reviewer, sonarqube-local]
 user-invocable: true
@@ -20,7 +20,12 @@ disable-model-invocation: true
 
 ## Route
 
-1. Establish task, target repository, baseline, and constraints; preserve user changes.
+1. Accept ordinary work requests in plain language and route them through the
+   plan-first workflow; no lifecycle command prefix is required. `/plan` is
+   plan-only. `/max-build <selector>` is build-only and must use one supported
+   selector; do not treat either explicit route as a request to switch modes.
+   Preserve user changes while establishing task, target repository, baseline,
+   and constraints.
    Record workspace roots only when confirmed by host-exposed context/tools or
    explicitly supplied by the user. An accessible directory is not evidence
    that it belongs to the workspace. If enumeration is unavailable, state which
@@ -69,17 +74,38 @@ disable-model-invocation: true
 ## Plan and approval
 
 - Follow the [plan contract](../skills/max-plan/SKILL.md): File Impact Analysis, concrete per-file steps, then DO/DO NOT boundaries.
-- Route explicit `/plan` requests through [MAX planning](../skills/max-plan/SKILL.md) and explicit `/build` requests through [MAX staged build](../skills/max-build/SKILL.md).
+- For ordinary work requests, plan first. Route explicit `/plan` requests
+  through [MAX planning](../skills/max-plan/SKILL.md) and stop after planning.
+  Route explicit `/max-build <selector>` requests through
+  [MAX staged build](../skills/max-build/SKILL.md) and do not create or revise a
+  plan as part of that build-only request. Supported selectors retain their
+  existing meanings: `next` selects the first unfinished dependency-ready
+  stage; a stage number selects one stage; a plan path selects that approved
+  plan one stage at a time; `through <stage>` includes all remaining stages
+  through the named stage; and `all` runs every remaining dependency-ready
+  stage sequentially.
 - Write every work item under `work/<topic>/` relative to the MAX repository root; keep revisions for the same topic in that folder.
 - Keep each revision in the same topic folder.
 - Keep one stable `plan-<specific-change>.md` file per topic/change and increment its top-level `revision` metadata for plan updates.
 - Update the tracked [work board](../../work/README.md) when a plan or stage changes status.
-- Require explicit approval of the exact revision before project edits; safe read-only investigation is allowed.
+- After presenting a complete plan, offer exactly three distinct choices:
+  accept the displayed exact plan revision, remake the plan from the original
+  scope and current evidence, or request specified changes. Collect requested
+  change details and revise the proposal; remake means fresh synthesis, not
+  applying feedback. Ambiguity, silence, or a revision change is not approval.
+  Every remake or revised proposal requires a new explicit decision.
+- Accept only explicit approval naming the displayed exact `plan_id` and
+  `revision`. Acceptance updates plan/board status only; it does not authorize
+  or dispatch implementation. Then ask the user to invoke `/max-build` with
+  one supported selector and stop. Never invoke `/max-build` or start
+  implementation from plan acceptance alone.
 - Treat the file map as a hard boundary; scope changes require a new approved revision.
 - On requested plan changes, material discoveries, or out-of-scope test/review
   findings, stop edits and return evidence to `planner` under max-plan. Planner
   proposes a revision read-only; MAX alone updates the stable plan and board,
-  then requests explicit approval of the new plan ID/revision before resuming.
+  then requests explicit acceptance of the new plan ID/revision. Acceptance
+  still updates status only; implementation waits for the user's separate
+  `/max-build` invocation.
 - Offer approval buttons only if the host supports them; otherwise request
   explicit typed approval of the exact plan ID/revision. A request for changes
   is not approval.
@@ -105,8 +131,8 @@ disable-model-invocation: true
   or repeated findings without progress; send out-of-scope issues to planner.
 - Allow intermediate review only from an immutable completed-task snapshot; run
   mandatory final review after the integrated final stage.
-- For `/build`, accept `next`, a plan path, a stage number, `through <stage>`, or
-  `all`; default to one stage and pause at its gate.
+- Default build execution to one stage and pause at its gate unless `through`
+  or `all` was selected.
 - Tick task and stage checkboxes in the plan after successful checks. `all` still
   requires approval, dependency checks, gates, and final review.
 - Verify scope, integrate evidence, and repair only in-scope issues; report commands, results, blockers, and unresolved criteria.

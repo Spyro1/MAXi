@@ -52,17 +52,23 @@ catalog guidance without installing or registering it.
 ## Start
 
 1. Open the `C:\MAX` repository folder in a supported VS Code/Copilot host.
-2. Select **max-agent** in the agent picker, or run **/plan** or **/build**.
-3. Describe the expected outcome, constraints, reproduction details, or provide
-   an Azure DevOps PBI/Bug/User Story URL or ID.
-4. Review the coordinator's exact plan revision. It includes a complete File
-   Impact Analysis, concrete per-file change steps, and explicit DO
-   (In-Scope)/DO NOT (Out-of-Scope) boundaries. Explicitly approve that
-   revision in chat before any project-file edits. Requesting plan changes
-   results in a new revision and is not approval.
-5. After approval, the coordinator handles planned local implementation,
-   tests, directly related docs, validation, and review without routine
-   workflow approval prompts.
+2. Select **max-agent** in the agent picker and describe work in plain language,
+   including the expected outcome, constraints, reproduction details, or an
+   Azure DevOps PBI/Bug/User Story URL or ID. No lifecycle command prefix is
+   needed. Use **/plan** for plan-only work or **/max-build \<selector\>** for
+   build-only work.
+3. Review the coordinator's complete plan proposal, including its File Impact
+   Analysis, concrete per-file change steps, and explicit DO (In-Scope)/DO NOT
+   (Out-of-Scope) boundaries. Then choose one of three options: accept this
+   exact revision, remake it from the original scope and current evidence, or
+   request specified changes. A remake is fresh synthesis; requested changes
+   incorporate your feedback. Each resulting proposal needs its own explicit
+   acceptance. Silence, ambiguity, or a changed revision is not approval.
+4. To accept, explicitly name the displayed `plan_id` and `revision`. This
+   updates plan/board status only; it does not start or authorize implementation.
+   After acceptance, invoke **/max-build** yourself with one selector to start
+   the separately gated build. Build execution still requires the exact
+   approved plan/revision and existing stage gates.
 
 Plans are written under `work/<topic>/`. Keep revisions for the same topic in
 that same folder and keep one stable file named
@@ -71,7 +77,8 @@ updates and never create `plan-rev-*` files. Create a separate topic folder
 only for a different topic. Topic folders are git-ignored; the tracked
 [work board](work/README.md) records cross-topic status, while each plan file
 records its own stages, tasks, checkboxes, current stage, and evidence.
-Use `/max-build next` for one stage, `/max-build <stage-number>` for a chosen
+Use `/max-build next` for one stage, `/max-build <plan-path>` to execute that
+approved plan one stage at a time, `/max-build <stage-number>` for a chosen
 stage, `/max-build through <stage>` for a bounded run, or `/max-build all` for
 all remaining stages.
 Plans must not contain credentials or raw sensitive logs.
@@ -89,16 +96,22 @@ are ready; dependent tasks and writes remain ordered.
 
 ## Explicit plan and build
 
-- **/plan** uses [max-plan](.github/skills/max-plan/SKILL.md) to create or update a stable plan with metadata revisions, fixed contracts, staged tasks, dependencies, checks, and open questions.
-- **/build** uses [max-build](.github/skills/max-build/SKILL.md) to execute an approved plan by dependency-ready stages, serialize shared hotspots, update the board, and stop at stage gates.
-- The workflow is intentionally two-step: **/plan** creates the approved plan;
-   **/build** executes its staged implementation, validation, and review.
+- Plain-language work requests to **max-agent** start with planning. The
+  completed plan presents three choices: accept the exact revision, remake from
+  original scope/evidence, or request changes. Each proposed revision requires
+  explicit acceptance by its exact `plan_id` and `revision`.
+- Acceptance updates plan/board status only. The user then invokes
+  **/max-build \<selector\>** to start the separately gated build;
+  **/plan** remains plan-only and **/max-build** remains build-only.
+- **/max-build** uses [max-build](.github/skills/max-build/SKILL.md) to execute
+  an approved plan by dependency-ready stages, serialize shared hotspots,
+  update the board, and stop at stage gates.
 
 ## Workflow at a glance
 
 ```mermaid
 flowchart TD
-    USR[User: describe change] --> C[max-agent: read request and repo]
+    USR[User: plain-language work request] --> C[max-agent: read request and repo]
     C --> W{Work item link?}
     W -- Yes --> A[item-reader: read Azure item]
     A --> M{MCP access works?}
@@ -109,10 +122,15 @@ flowchart TD
     L -- Yes --> P[planner: write plan]
     L -- No (need or clear benefit) --> CAT[MAX: resolve and review relevant pinned public guidance]
     CAT --> P
-    P --> Q[max-agent: ask user to approve plan]
-    Q -->|Change requested| P
-    Q -->|Declined| X[max-agent: stop; no edits]
-    Q -->|Approved| I[implementer: make planned changes]
+    P --> Q{max-agent: user chooses}
+    Q -->|Request changes| P
+    Q -->|Remake| P
+    Q -->|Accept exact plan_id/revision| S[max-agent: update plan/board status only]
+    S --> T[User: invoke /max-build <selector>]
+    T --> G[max-build: verify approval and stage gates]
+    G -->|Gate passes| I[implementer: make planned changes]
+    G -->|Blocked| H[max-agent: stop and report]
+    Q -->|Ambiguous, silence, or changed revision| X[max-agent: no approval; await decision]
     I --> V[reviewer: run checks and review]
     V --> D{Done within plan?}
     D -->|Fix needed within scope| I
@@ -120,9 +138,12 @@ flowchart TD
     D -->|Yes| F[max-agent: report results]
 ```
 
-Only approval of the plan is a workflow approval gate. Host/tool permission
-prompts remain separate. Approval never permits remote writes or work outside
-the plan. Specialists are optional; **max-agent** may handle small tasks itself.
+Accepting a plan is not a build invocation and does not start implementation.
+The user must invoke `/max-build` with a supported selector; the existing
+approval checks, stage semantics, gates, and final review remain in force.
+Host/tool permission prompts remain separate. Approval never permits remote
+writes or work outside the plan. Specialists are optional; **max-agent** may
+handle small tasks itself.
 
 ## Optional Awesome Copilot guidance
 
@@ -218,8 +239,9 @@ Also verify in the active host that:
 1. No project edits happen while the coordinator investigates or drafts a plan.
 2. A requested plan revision is presented as a new revision and remains
    unapproved.
-3. Explicit approval of the current revision allows in-scope local phases to
-   proceed without routine workflow approval requests.
+3. Acceptance of the exact plan revision updates status only; implementation
+   begins only after the user separately invokes **/max-build**, with existing
+   stage gates.
 4. Missing Azure MCP access is reported as blocked, with no fabricated item
    data or remote writes.
 5. Permission prompts, material scope changes, and unsafe actions remain gated.

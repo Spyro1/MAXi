@@ -1,5 +1,5 @@
 ---
-description: "Canonical generic MAX plan template with metadata revisions and executable stage contracts."
+description: "Canonical MAX plan template with revision-bound supporting documents, concrete implementation steps, and executable stage contracts."
 ---
 
 # MAX Plan Template
@@ -14,6 +14,25 @@ revision_reason: "<why this revision exists>"
 parallel_groups: <group IDs or serial>
 locks_and_hotspots: <declared shared resources or none>
 ---
+
+## Planning Documents
+
+- This is the primary approval and execution entry point. Keep small changes
+  here; add focused documents in this topic folder only when needed for a
+  complete, readable implementation plan. Omit the table when none are needed.
+
+| Supporting document | Document revision | Purpose and task/criterion IDs |
+|---|---|---|
+| `[Implementation details](implementation.md)` | `<revision matching that document's metadata>` | `<detail needed beyond this primary plan; stable IDs>` |
+
+- Each supporting document has top-level `revision` metadata, source evidence,
+  and task/criterion-linked details. Its listed revision is part of this plan's
+  approval. Changes to supporting planning content require a new primary
+  revision and renewed approval; do not create revision-copy files.
+- The complete file map, contracts, scope, task dependencies/status, and approval
+  remain authoritative here. Supporting documents elaborate rather than
+  override them; resolve conflicts before approval. MAX writes all documents
+  from the read-only planner's proposed paths/content.
 
 ## Goal And Source
 
@@ -62,12 +81,39 @@ locks_and_hotspots: <declared shared resources or none>
 |---|---|---|
 | `<requirement>` | `<exact command or inspection>` | `<expected result>` |
 
+## Exact Implementation Plan
+
+- Repeat the following for each implementation task. Keep the details here or
+  replace the body with an exact section link in a listed supporting document;
+  a file list or "update/refactor X" alone is not an implementation plan.
+- Use evidence-backed details; research or block on implementation-critical
+  unknowns instead of inventing symbols or leaving core design to the implementer.
+
+### `<task ID>: <concrete behavior change>`
+
+- Requirement/criterion: `<what observable outcome this task implements>`
+- Source and current behavior: `<file:symbol/section anchors and existing flow>`
+- Intended behavior: `<new flow, inputs/outputs, and preserved behavior>`
+- Ordered changes by file and symbol/section:
+  1. `<path :: symbol/section>`: `<exact logic, algorithm/data flow, or content
+     to add/change/remove and how it implements the intended behavior>`
+  2. `<dependent path :: caller/consumer>`: `<required integration change or none>`
+- Contracts and compatibility: `<exact shape/schema/config changes, defaults,
+  migration/rollback steps where applicable, or explicitly unchanged>`
+- Edge cases and failures: `<conditions and required handling/notifications>`
+- Focused tests: `<existing/new test location, input/scenario, expected output
+  or failure; include a regression case for changed behavior>`
+- Verification: `<exact command/inspection, working directory, prerequisites,
+  expected result, and task-local versus shared-stage execution>`
+
 ## Stages And Tasks
 
 - Each stage is a bounded vertical slice with no more than 10 touched files,
 - including tests, docs, and configuration. The plan is the authoritative status
 - record: `[ ]` means unfinished and `[x]` means complete.
 - Give each task a stable ID; list generated paths alongside touched files.
+  Link each implementation task ID to its exact implementation section above
+  or in a listed supporting document.
   Separate task-local checks with isolated outputs from shared stage checks.
   The coordinator alone updates status after joined batches and passing checks.
 

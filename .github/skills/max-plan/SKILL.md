@@ -1,6 +1,6 @@
 ---
 name: max-plan
-description: "Create or update generic MAX plans with fixed contracts, staged tasks, dependencies, checks, and metadata revisions."
+description: "Create or update MAX implementation plans and supporting planning documents with concrete edits, staged tasks, checks, and revision-bound approval."
 ---
 
 # MAX planning workflow
@@ -42,8 +42,32 @@ description: "Create or update generic MAX plans with fixed contracts, staged ta
 - Write `work/<topic>/plan-<specific-change>.md` with top-level `plan_id` and
 	top-level `revision: <n>` plus `status` metadata.
 - Increment `revision` in the same stable file for every update; never create `plan-rev-*` files.
+- Keep that file as the primary approval and execution entry point, not a
+  limit of one planning document. For complex, cross-cutting, migration-heavy,
+  or otherwise detail-heavy changes, add focused supporting planning documents
+  in the same `work/<topic>/` folder when needed to keep the plan readable
+  without omitting implementation details. Examples are `design.md`,
+  `implementation.md`, `migration.md`, and `validation.md`; create only those
+  the change needs. A small change can stay entirely in the primary plan.
+- List each supporting document by relative link, purpose, and document
+  revision in the primary plan. Put that revision in the supporting document's
+  metadata and map its details to stable task/criterion IDs. Keep the complete
+  file map, contracts, scope boundaries, task dependencies/status, and approval
+  authoritative in the primary plan; supporting documents elaborate, not
+  override or duplicate, those records. Resolve conflicting details before
+  presenting the proposal for approval.
 - Include the complete File Impact Analysis, contracts, acceptance criteria,
 	checks, risks, and evidence.
+- Include an executable implementation breakdown for every implementation
+  task, inline or linked to an exact section of a listed supporting document.
+  Identify affected symbols/sections and current versus intended behavior;
+  specify ordered edits, algorithms/data flow, contract/schema/config changes,
+  dependent callers, compatibility or migration steps, edge/error handling,
+  and focused test inputs with expected results as applicable. A list of
+  files, vague "update/refactor" instructions, or checks alone is insufficient.
+  Ground details in source evidence; research unresolved implementation-critical
+  questions or mark the proposal blocked rather than inventing specifics or
+  deferring core design to implementation.
 - Record for each relevant local candidate its folder-qualified source, root
   evidence, task/file relevance, selection or rejection rationale (including
   conflicts), selected knowledge and linked assets reviewed, intended consumer
@@ -67,30 +91,59 @@ description: "Create or update generic MAX plans with fixed contracts, staged ta
   touched files and generated outputs; shared workflow files, plans, boards,
   build outputs, and hotspots have one active owner at a time.
 - Treat the file map as a hard boundary and require approval of the exact revision.
+- After presenting a complete proposal, offer three distinct choices:
+  accept the displayed exact plan revision, remake the plan, or request
+  specified changes. Remake performs fresh plan synthesis from the original
+  scope and current evidence; it does not merely apply requested feedback.
+  Requested changes collect the user's details and incorporate them into a
+  revised proposal.
 - Planner synthesis waits for all required research. For requested changes or
   material/out-of-scope test or reviewer findings, MAX supplies evidence to
   read-only planner for a revised proposal. MAX alone increments `revision`
-  in the stable plan and updates the board; request explicit approval of the
-  new plan ID/revision before any further project edits. A change request is
-  not approval; offer approval UI only when supported, otherwise accept
-  explicit typed approval of the exact ID/revision.
+  in the stable primary plan, writes supporting documents, and updates the board;
+  planner returns proposed paths/content without writing. Request explicit
+  acceptance of the new plan ID/revision before further plan-bound activity.
+  Acceptance still does not authorize implementation; require the user's
+  separate `/max-build` invocation. A change request is not approval; offer
+  approval UI only when supported, otherwise accept explicit typed approval of
+  the exact ID/revision.
 
 ## Approval contract
 
-- Keep one stable `work/<topic>/plan-<specific-change>.md` file and increment
-	its top-level `revision` for every update; never create revision-copy files.
+- Keep one stable primary `work/<topic>/plan-<specific-change>.md` file, with
+  supporting planning documents when needed; never create revision-copy files.
+  Approval of its exact `plan_id`/`revision` covers the listed supporting
+  document revisions as one plan package, not separate independent approvals.
+  Any supporting planning content change, addition, or removal increments the
+  primary revision and requires renewed approval before project edits; update
+  the affected document revisions and primary manifest together. Keep
+  supporting documents stable during execution; record progress and execution
+  evidence in the primary plan under existing coordinator-owned status rules.
 - Include goal/source, complete file impact, per-file steps, DO/DO NOT
 	boundaries, evidence, acceptance criteria, implementation, delegation,
 	validation, risks, and authorization.
 - Include a per-file change breakdown, explicit DO (In-Scope) and DO NOT
 	(Out-of-Scope) sections, and keep every plan minimalist.
+- Before requesting approval, verify that every implementation task resolves
+  to concrete steps, every supporting link/section exists, listed document
+  revisions match, and all required details are available to the implementer.
+  Include the relevant supporting sections in task handoffs; missing or changed
+  approved planning content blocks dispatch.
 - Present the exact `plan_id` and `revision`; only explicit approval of that
-	revision authorizes local implementation, tests, docs, validation, review,
-	and in-scope repairs.
-- Silence, ambiguity, requested changes, missing prerequisites, or a material
-	scope/contract change do not approve the current revision.
+  revision is acceptance of that plan. Acceptance updates plan/board status
+  only; it does not authorize or dispatch implementation. Project work remains
+  gated by the user separately invoking `/max-build` with a supported selector
+  and by the existing build approval and stage gates.
+- Silence, ambiguity, requested changes, missing prerequisites, a changed
+  revision, or a remake do not approve the current revision. Every remade or
+  revised proposal must be presented for a new explicit decision naming its
+  exact `plan_id` and `revision`.
+- On acceptance, report the exact accepted `plan_id` and `revision`, update
+  plan/board status, ask the user to invoke `/max-build` with one supported
+  selector (`next`, a plan path, a numeric stage, `through <stage>`, or `all`),
+  and stop. Do not invoke the build workflow or begin implementation.
 - Keep topic plans and sensitive data out of tracked files; the tracked board
-	is `work/README.md`.
+  is `work/README.md`.
 
 ## Delegation
 
@@ -109,7 +162,17 @@ description: "Create or update generic MAX plans with fixed contracts, staged ta
 
 ## Return
 
-- Report plan ID, revision, status, checks, open questions, and approval boundary.
+- Report the primary plan path, ID, revision, supporting document paths and
+  revisions (or none), status, checks, open questions, and approval boundary.
+- A complete proposal return presents the three actionable choices: accept this
+  exact revision, remake from original scope/current evidence, or request
+  specified changes. State that unclear input or silence is not acceptance.
+- For requested changes, collect the feedback, prepare a revised proposal, and
+  present it for a new decision. For remake, freshly synthesize from the
+  original scope/current evidence and present the resulting revision for a new
+  decision. Neither path authorizes implementation.
+- After exact-revision acceptance, return the status-only update and the
+  `/max-build <selector>` user handoff; stop without dispatching implementation.
 - Preserve sequential stage barriers: collect checks and produced evidence, then
 	let the coordinator update task/stage status before dispatching downstream waves.
 - Record finding owner and feedback dependencies: in-scope repairs go to the
