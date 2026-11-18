@@ -54,6 +54,18 @@ SPECIALISTS = {
     "reviewer",
     "sonarqube-local",
 }
+ADDED_SKILLS = (
+    "ask-max",
+    "codebase-design",
+    "diagnosing-bugs",
+    "domain-modeling",
+    "grill-me",
+    "grill-with-docs",
+    "grilling",
+    "prototype",
+    "tdd",
+    "writing-for-agents",
+)
 
 
 def frontmatter(path):
@@ -305,6 +317,88 @@ class WorkflowContractTests(unittest.TestCase):
         for status in ("planned", "approved", "in-progress", "blocked", "review", "done"):
             self.assertIn(f"`{status}`", board_text)
 
+    def test_added_skill_directories_have_matching_discoverable_metadata(self):
+        skills = ROOT / ".github" / "skills"
+        for skill_name in ADDED_SKILLS:
+            with self.subTest(skill=skill_name):
+                skill_file = skills / skill_name / "SKILL.md"
+                fields = frontmatter(skill_file)
+                self.assertEqual(fields["name"], skill_name)
+                self.assertTrue(fields["description"].strip())
+
+    def test_ask_max_router_rename_and_readme_skill_index(self):
+        skills = ROOT / ".github" / "skills"
+        router = skills / "ask-max" / "SKILL.md"
+        self.assertTrue(router.is_file())
+        self.assertFalse((skills / "ask-matt").exists())
+        self.assertEqual(frontmatter(router)["name"], "ask-max")
+        router_text = router.read_text(encoding="utf-8")
+        self.assertIn("# Ask MAX", router_text)
+        self.assertIn(
+            "`skills/engineering/ask-matt/SKILL.md`",
+            router_text,
+        )
+
+        readme = (ROOT / "README.md").read_text(encoding="utf-8")
+        self.assertIn(
+            "Markdown guidance, not executable tools",
+            readme,
+        )
+        self.assertIn("do not\nprove that a host automatically", readme)
+        self.assertIn("file map", readme)
+        self.assertIn("tracker writes, or remote writes", readme)
+        self.assertIn(".github/skills/MATT-POCOCK-LICENSE.md", readme)
+        self.assertIn("| Skill | Purpose / trigger |", readme)
+        self.assertIn("| Documented caller or selection |", readme)
+        self.assertIn("| Behavior |", readme)
+        for skill_name in (
+            "grilling",
+            "grill-me",
+            "grill-with-docs",
+            "domain-modeling",
+            "prototype",
+            "tdd",
+            "diagnosing-bugs",
+            "codebase-design",
+            "writing-for-agents",
+            "ask-max",
+        ):
+            with self.subTest(skill=skill_name):
+                self.assertIn(
+                    f".github/skills/{skill_name}/SKILL.md",
+                    readme,
+                )
+        for reference in (
+            "GLOSSARY-FORMAT.md",
+            "ADR-FORMAT.md",
+            "LOGIC.md",
+            "UI.md",
+            "tests.md",
+            "mocking.md",
+            "DEEPENING.md",
+            "MAX planning",
+            "MAX build",
+        ):
+            with self.subTest(reference=reference):
+                self.assertIn(reference, readme)
+
+        provenance = (
+            skills / "MATT-POCOCK-LICENSE.md"
+        ).read_text(encoding="utf-8")
+        for source_path in (
+            "skills/engineering/ask-matt/SKILL.md",
+            "skills/engineering/tdd/SKILL.md",
+            "skills/engineering/tdd/tests.md",
+            "skills/engineering/tdd/mocking.md",
+            "skills/engineering/diagnosing-bugs/SKILL.md",
+            "skills/engineering/codebase-design/SKILL.md",
+            "skills/engineering/codebase-design/DEEPENING.md",
+            "skills/productivity/writing-for-agents/SKILL.md",
+        ):
+            with self.subTest(source_path=source_path):
+                self.assertIn(f"`{source_path}`", provenance)
+        self.assertIn("## MIT License", provenance)
+
     def test_awesome_copilot_skill_is_discoverable_and_bounded(self):
         skill = frontmatter(AWESOME_SKILL)
         self.assertEqual(skill["name"], "awesome-copilot")
@@ -438,6 +532,7 @@ class WorkflowContractTests(unittest.TestCase):
         self.assertIn("DO NOT\n\t(Out-of-Scope)", contract)
         self.assertIn("minimalist", contract.lower())
         self.assertIn("new revision", contract.lower())
+
         self.assertIn("File Impact Analysis", coordinator)
         self.assertIn("hard boundary", normalized)
         self.assertIn("same topic folder", normalized)
@@ -461,6 +556,45 @@ class WorkflowContractTests(unittest.TestCase):
         build = BUILD_SKILL.read_text(encoding="utf-8")
         self.assertIn("dependency-ready", build)
         self.assertIn("stage barrier", build)
+
+    def test_grilling_routes_before_synthesis_and_keeps_approval_gates(self):
+        grilling = (
+            ROOT / ".github" / "skills" / "grilling" / "SKILL.md"
+        ).read_text(encoding="utf-8")
+        for clause in (
+            "The **frontier** is every unresolved decision",
+            "Ask the entire frontier in one round",
+            "Put the recommendation in a",
+            "a recommendation is advice, not an answer",
+            "Finding facts is MAX's job, not the user's",
+            "Distinguish verified facts from assumptions",
+            "The user owns decisions",
+            "Ask the user to confirm explicitly",
+            "Do not treat this confirmation as plan approval",
+            "separate user-invoked `/max-build` gate",
+        ):
+            with self.subTest(clause=clause):
+                self.assertIn(clause, grilling)
+
+        coordinator = (
+            AGENTS / "max-agent.agent.md"
+        ).read_text(encoding="utf-8")
+        for clause in (
+            "asks to grill or stress-test a design",
+            "../skills/grilling/SKILL.md",
+            "../skills/grill-me/SKILL.md",
+            "../skills/grill-with-docs/SKILL.md",
+            "../skills/domain-modeling/SKILL.md",
+            "before synthesis",
+            "explicit user confirmation of shared understanding",
+            "only then may MAX synthesize its normal approval plan",
+            "This confirmation is not plan acceptance",
+            "cannot start implementation",
+            "ordinary work requests in plain language",
+            "plan-first workflow",
+        ):
+            with self.subTest(clause=clause):
+                self.assertIn(clause, coordinator)
 
     def test_upstream_guidance_contract_preserves_scope_and_permissions(self):
         protocol = AWESOME_SKILL.read_text(encoding="utf-8")

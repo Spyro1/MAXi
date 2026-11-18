@@ -107,6 +107,41 @@ are ready; dependent tasks and writes remain ordered.
   an approved plan by dependency-ready stages, serialize shared hotspots,
   update the board, and stop at stage gates.
 
+## Design and engineering skills
+
+The installed skills below are Markdown guidance, not executable tools, new
+agents, permissions, or a parallel lifecycle. The **max-agent** may route an
+explicit grilling request to the interview guidance; otherwise the user or
+assigned MAX role selects relevant guidance. These documented routes do not
+prove that a host automatically discovers or activates slash skills.
+
+| Skill | Purpose / trigger | Documented caller or selection | Behavior | Skill and reference links |
+|---|---|---|---|---|
+| [grilling](.github/skills/grilling/SKILL.md) | The user asks to grill or stress-test a plan, design, or decision. | **max-agent** routes explicit requests to this interview primitive before plan synthesis. | Resolves decisions through user-led rounds and ends with explicit shared-understanding confirmation, not plan approval. | [grill-me](.github/skills/grill-me/SKILL.md); [grill-with-docs](.github/skills/grill-with-docs/SKILL.md); [domain-modeling](.github/skills/domain-modeling/SKILL.md) |
+| [grill-me](.github/skills/grill-me/SKILL.md) | A stateless interview entry is wanted, especially without a repository. | User or MAX selects `/grill-me`; **max-agent** may route a matching request. | Applies the grilling interview in the current conversation. | [grilling](.github/skills/grilling/SKILL.md) |
+| [grill-with-docs](.github/skills/grill-with-docs/SKILL.md) | A repository-aware design interview should capture domain terms or decision candidates. | **max-agent** selects it for a repository-based grilling request needing documentation. | Combines the interview with domain-modeling guidance; any edits remain subject to the approved file map. | [grilling](.github/skills/grilling/SKILL.md); [domain-modeling](.github/skills/domain-modeling/SKILL.md) |
+| [domain-modeling](.github/skills/domain-modeling/SKILL.md) | Domain terms or consequential choices need clarification. | User or MAX selects it during design discussion or a documentation-focused interview. | Clarifies language and offers glossary/ADR formats; project edits require approved paths. | [GLOSSARY-FORMAT.md](.github/skills/domain-modeling/references/GLOSSARY-FORMAT.md); [ADR-FORMAT.md](.github/skills/domain-modeling/references/ADR-FORMAT.md) |
+| [prototype](.github/skills/prototype/SKILL.md) | The user explicitly requests a throwaway answer to one logic or UI design question. | User request selects it; clarify the question if ambiguous. | Creates disposable evidence only and does not authorize implementation. | [LOGIC.md](.github/skills/prototype/references/LOGIC.md); [UI.md](.github/skills/prototype/references/UI.md) |
+| [tdd](.github/skills/tdd/SKILL.md) | Test-first work is useful within an approved implementation task. | Implementer or user selects it within the task's approved scope. | Guides a small red/green/refactor loop using repository conventions and assigned checks. | [tests.md](.github/skills/tdd/references/tests.md); [mocking.md](.github/skills/tdd/references/mocking.md) |
+| [diagnosing-bugs](.github/skills/diagnosing-bugs/SKILL.md) | A bug is hard to reproduce, intermittent, or performance-related. | Implementer selects it when diagnosis fits the approved task; MAX roles and permitted instrumentation still govern. | Supports repro-first investigation, minimization, hypotheses, and verification. | Standalone skill |
+| [codebase-design](.github/skills/codebase-design/SKILL.md) | A module, interface, or seam needs design vocabulary. | User or an assigned MAX role selects it for relevant design work. | Provides shared terms and questions for improving module depth, interfaces, and test seams. | [DEEPENING.md](.github/skills/codebase-design/references/DEEPENING.md) |
+| [writing-for-agents](.github/skills/writing-for-agents/SKILL.md) | Skills or other agent-facing documents need authoring or revision. | User or implementer selects it for approved guidance-file work. | Guides precise routing, progressive disclosure, and verifiable completion criteria. | Standalone skill |
+| [ask-max](.github/skills/ask-max/SKILL.md) | The user is unsure which installed skill or existing MAX workflow fits. | User selects this user-facing index; it recommends a route but does not dispatch another skill. | Directs the user to MAX-supported capabilities and explains that MAX boundaries remain authoritative. | [MAX planning](.github/skills/max-plan/SKILL.md); [MAX build](.github/skills/max-build/SKILL.md) |
+
+MAX's approved file map, assigned roles, stage gates, and local permission
+prompts remain authoritative. These skills do not authorize project edits,
+tracker writes, or remote writes; prototypes stay disposable and requested
+implementation still requires the exact approved plan and a separate
+user-invoked `/max-build`. Source repository, pinned commit, adapted source
+paths, and the MIT notice are recorded in
+[MATT-POCOCK-LICENSE.md](.github/skills/MATT-POCOCK-LICENSE.md).
+
+The selection does not import tracker skills that introduce a separate
+tracking/write workflow, parallel-lifecycle skills that conflict with MAX's
+staged approval and validation, host-specific skills that depend on another
+agent harness, or upstream skills marked in progress rather than ready for
+reuse.
+
 ## Workflow at a glance
 
 ```mermaid

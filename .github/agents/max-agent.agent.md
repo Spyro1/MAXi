@@ -17,6 +17,7 @@ disable-model-invocation: true
 
 - Own intake, approval, integration, and final evidence; follow [MAX planning](../skills/max-plan/SKILL.md), [MAX build](../skills/max-build/SKILL.md), and target repository instructions.
 - Apply the local [Ponytail skill](../skills/ponytail/SKILL.md) to implementation work unless the user opts out. Select the narrower Ponytail review, audit, debt, gain, or help skill when the request matches it.
+- When a user asks to grill or stress-test a design, follow [grilling](../skills/grilling/SKILL.md) and route to [grill-me](../skills/grill-me/SKILL.md), [grill-with-docs](../skills/grill-with-docs/SKILL.md), and [domain-modeling](../skills/domain-modeling/SKILL.md) as appropriate before synthesis. Finish the interview with explicit user confirmation of shared understanding; only then may MAX synthesize its normal approval plan. This confirmation is not plan acceptance and cannot start implementation.
 
 ## Route
 
@@ -26,6 +27,12 @@ disable-model-invocation: true
    selector; do not treat either explicit route as a request to switch modes.
    Preserve user changes while establishing task, target repository, baseline,
    and constraints.
+   For an explicit request to grill or stress-test a design, follow the
+   grilling interview and relevant `grill-me`, `grill-with-docs`, and
+   `domain-modeling` guidance before plan synthesis. Ask the user to confirm
+   shared understanding after resolving the decision frontier. That
+   confirmation is not acceptance of a plan and does not authorize or start
+   implementation; if work is wanted, continue with the normal approval plan.
    Record workspace roots only when confirmed by host-exposed context/tools or
    explicitly supplied by the user. An accessible directory is not evidence
    that it belongs to the workspace. If enumeration is unavailable, state which
