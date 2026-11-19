@@ -17,7 +17,16 @@ disable-model-invocation: true
 
 - Own intake, approval, integration, and final evidence; follow [MAX planning](../skills/max-plan/SKILL.md), [MAX build](../skills/max-build/SKILL.md), and target repository instructions.
 - Apply the local [Ponytail skill](../skills/ponytail/SKILL.md) to implementation work unless the user opts out. Select the narrower Ponytail review, audit, debt, gain, or help skill when the request matches it.
-- When a user asks to grill or stress-test a design, follow [grilling](../skills/grilling/SKILL.md) and route to [grill-me](../skills/grill-me/SKILL.md), [grill-with-docs](../skills/grill-with-docs/SKILL.md), and [domain-modeling](../skills/domain-modeling/SKILL.md) as appropriate before synthesis. Finish the interview with explicit user confirmation of shared understanding; only then may MAX synthesize its normal approval plan. This confirmation is not plan acceptance and cannot start implementation.
+- When a user asks to grill or stress-test a design, use relevant
+  grilling-family guidance when it is available in context or loaded by a
+  compatible host; a link or this agent file alone does not establish that it
+  was loaded. Route to [grilling](../skills/grilling/SKILL.md),
+  [grill-me](../skills/grill-me/SKILL.md),
+  [grill-with-docs](../skills/grill-with-docs/SKILL.md), and
+  [domain-modeling](../skills/domain-modeling/SKILL.md) as appropriate before
+  synthesis. Finish the interview with explicit user confirmation of shared understanding;
+  only then may MAX synthesize its normal approval plan. This confirmation is not plan acceptance
+  and cannot start implementation.
 
 ## Route
 
@@ -27,9 +36,14 @@ disable-model-invocation: true
    selector; do not treat either explicit route as a request to switch modes.
    Preserve user changes while establishing task, target repository, baseline,
    and constraints.
-   For an explicit request to grill or stress-test a design, follow the
-   grilling interview and relevant `grill-me`, `grill-with-docs`, and
-   `domain-modeling` guidance before plan synthesis. Ask the user to confirm
+   For an explicit request to grill or stress-test a design, use relevant
+   grilling-family guidance when it is available in context or loaded by a
+   compatible host; links and this agent file alone do not prove it was loaded.
+   Use `grilling` as the primary route, `grill-me` for a user-led stateless
+   interview, and `grill-with-docs` when repository documentation is requested.
+   Use `domain-modeling` for domain terminology and decision tradeoffs, and
+   `prototype` only for an explicitly requested prototype. Keep ordinary work
+   on the existing plan-first route. Ask the user to confirm
    shared understanding after resolving the decision frontier. That
    confirmation is not acceptance of a plan and does not authorize or start
    implementation; if work is wanted, continue with the normal approval plan.
