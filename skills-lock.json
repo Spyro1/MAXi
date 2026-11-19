@@ -1,0 +1,12 @@
+{
+  "version": 2,
+  "skills": {
+    "csharp-docs": {
+      "source": "github/awesome-copilot",
+      "commit": "1683f50e94c9fd489191f73d7c8f7e2bd871bd0c",
+      "sourceType": "github",
+      "skillPath": "skills/csharp-docs/SKILL.md",
+      "computedHash": "1ee3057e274d274947dbaebc25c48d692ba05c7318cbbb02eb7e03bea07179c4"
+    }
+  }
+}
