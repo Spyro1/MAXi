@@ -1,4 +1,4 @@
-# MAX Agent Guidelines
+# MAXi Agentic System Guidelines
 
 ## Ponytail
 

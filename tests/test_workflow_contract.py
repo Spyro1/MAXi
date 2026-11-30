@@ -8,12 +8,12 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 AGENTS = ROOT / ".github" / "agents"
-SKILL = ROOT / ".github" / "skills" / "max-plan"
-BUILD_SKILL = ROOT / ".github" / "skills" / "max-build" / "SKILL.md"
+SKILL = ROOT / ".github" / "skills" / "maxi-plan"
+BUILD_SKILL = ROOT / ".github" / "skills" / "maxi-build" / "SKILL.md"
 AWESOME_SKILL = ROOT / ".github" / "skills" / "awesome-copilot" / "SKILL.md"
 MCP_CONFIG = ROOT / ".vscode" / "mcp.json"
 EXPECTED_TOOLS = {
-    "max-agent": {
+    "maxi-agent": {
         "read",
         "search",
         "edit",
@@ -44,6 +44,11 @@ EXPECTED_TOOLS = {
         "search",
         "execute",
     },
+    "test-engineer": {
+        "read",
+        "search",
+        "execute",
+    },
     "sonarqube-local": {"read", "search"},
 }
 SPECIALISTS = {
@@ -51,11 +56,12 @@ SPECIALISTS = {
     "planner",
     "researcher",
     "implementer",
+    "test-engineer",
     "reviewer",
     "sonarqube-local",
 }
 ADDED_SKILLS = (
-    "ask-max",
+    "ask-maxi",
     "codebase-design",
     "diagnosing-bugs",
     "domain-modeling",
@@ -101,7 +107,7 @@ def frontmatter(path):
 
 class WorkflowContractTests(unittest.TestCase):
     def test_workspace_intake_does_not_infer_membership_or_agent_registration(self):
-        coordinator = (AGENTS / "max-agent.agent.md").read_text(encoding="utf-8")
+        coordinator = (AGENTS / "maxi-agent.agent.md").read_text(encoding="utf-8")
         for clause in (
             "target repository",
             "host-exposed context/tools",
@@ -189,14 +195,14 @@ class WorkflowContractTests(unittest.TestCase):
             self.assertNotIn("cmc", name.lower())
             self.assertNotIn("hooks", fields)
             self.assertNotIn("model", fields)
-            self.assertEqual(fields["user-invocable"], name == "max-agent")
+            self.assertEqual(fields["user-invocable"], name == "maxi-agent")
             self.assertTrue(body.strip())
 
-        coordinator = frontmatter(AGENTS / "max-agent.agent.md")
+        coordinator = frontmatter(AGENTS / "maxi-agent.agent.md")
         self.assertTrue(coordinator["disable-model-invocation"])
         self.assertEqual(set(coordinator["agents"]), SPECIALISTS)
         coordinator_body = (
-            AGENTS / "max-agent.agent.md"
+            AGENTS / "maxi-agent.agent.md"
         ).read_text(encoding="utf-8")
         self.assertIn("announce specialists", coordinator_body)
         for name in SPECIALISTS:
@@ -261,15 +267,16 @@ class WorkflowContractTests(unittest.TestCase):
         )
         self.assertEqual(
             sonarqube_env["CMC_REPO_ROOT"],
-            "C:\\CMC\\sinumerik.cmc.main",
+            ".vscode",
         )
-        self.assertIn("Never ask for", (AGENTS / "max-agent.agent.md").read_text(
-            encoding="utf-8"
-        ))
+        self.assertIn(
+            "Never ask for",
+            (AGENTS / "maxi-agent.agent.md").read_text(encoding="utf-8"),
+        )
 
     def test_prompt_and_skill_are_discoverable(self):
         prompt = frontmatter(ROOT / ".github" / "prompts" / "plan.prompt.md")
-        self.assertEqual(prompt["agent"], "max-agent")
+        self.assertEqual(prompt["agent"], "maxi-agent")
         self.assertTrue(prompt["description"])
         prompt_text = (ROOT / ".github" / "prompts" / "plan.prompt.md").read_text(
             encoding="utf-8"
@@ -277,7 +284,7 @@ class WorkflowContractTests(unittest.TestCase):
         self.assertIn("MAX planning workflow", prompt_text)
         self.assertNotIn("${input}", prompt_text)
 
-        for skill_name in ("max-plan", "max-build"):
+        for skill_name in ("maxi-plan", "maxi-build"):
             skill_file = ROOT / ".github" / "skills" / skill_name / "SKILL.md"
             skill = frontmatter(skill_file)
             self.assertEqual(skill["name"], skill_name)
@@ -290,20 +297,20 @@ class WorkflowContractTests(unittest.TestCase):
 
         plan_prompt = ROOT / ".github" / "prompts" / "plan.prompt.md"
         build_prompt = ROOT / ".github" / "prompts" / "build.prompt.md"
-        self.assertEqual(frontmatter(plan_prompt)["agent"], "max-agent")
-        self.assertEqual(frontmatter(build_prompt)["agent"], "max-agent")
-        self.assertIn("../skills/max-plan/SKILL.md", plan_prompt.read_text(encoding="utf-8"))
-        self.assertIn("../skills/max-build/SKILL.md", build_prompt.read_text(encoding="utf-8"))
+        self.assertEqual(frontmatter(plan_prompt)["agent"], "maxi-agent")
+        self.assertEqual(frontmatter(build_prompt)["agent"], "maxi-agent")
+        self.assertIn("../skills/maxi-plan/SKILL.md", plan_prompt.read_text(encoding="utf-8"))
+        self.assertIn("../skills/maxi-build/SKILL.md", build_prompt.read_text(encoding="utf-8"))
         build_text = build_prompt.read_text(encoding="utf-8")
         for selector in ("next", "stage", "through", "all"):
             self.assertIn(selector, build_text)
 
-        for skill_name in ("max-plan", "max-build"):
+        for skill_name in ("maxi-plan", "maxi-build"):
             skill_file = ROOT / ".github" / "skills" / skill_name / "SKILL.md"
             skill = frontmatter(skill_file)
             self.assertEqual(skill["name"], skill_name)
             self.assertTrue(skill["description"])
-        template = ROOT / ".github" / "skills" / "max-plan" / "references" / "plan-template.md"
+        template = ROOT / ".github" / "skills" / "maxi-plan" / "references" / "plan-template.md"
         template_text = template.read_text(encoding="utf-8")
         self.assertIn("revision: 1", template_text)
         self.assertIn("Stages And Tasks", template_text)
@@ -328,10 +335,10 @@ class WorkflowContractTests(unittest.TestCase):
 
     def test_ask_max_router_rename_and_readme_skill_index(self):
         skills = ROOT / ".github" / "skills"
-        router = skills / "ask-max" / "SKILL.md"
+        router = skills / "ask-maxi" / "SKILL.md"
         self.assertTrue(router.is_file())
         self.assertFalse((skills / "ask-matt").exists())
-        self.assertEqual(frontmatter(router)["name"], "ask-max")
+        self.assertEqual(frontmatter(router)["name"], "ask-maxi")
         router_text = router.read_text(encoding="utf-8")
         self.assertIn("# Ask MAX", router_text)
         self.assertIn(
@@ -361,7 +368,7 @@ class WorkflowContractTests(unittest.TestCase):
             "diagnosing-bugs",
             "codebase-design",
             "writing-for-agents",
-            "ask-max",
+            "ask-maxi",
         ):
             with self.subTest(skill=skill_name):
                 self.assertIn(
@@ -421,7 +428,7 @@ class WorkflowContractTests(unittest.TestCase):
         self.assertIn("Do not browse or fetch the catalog", text)
 
     def test_awesome_copilot_visible_fetch_protocol_and_live_routes(self):
-        coordinator = (AGENTS / "max-agent.agent.md").read_text(
+        coordinator = (AGENTS / "maxi-agent.agent.md").read_text(
             encoding="utf-8"
         )
         protocol = AWESOME_SKILL.read_text(encoding="utf-8")
@@ -508,13 +515,13 @@ class WorkflowContractTests(unittest.TestCase):
                         )
 
     def test_coordinator_routes_every_role_and_keeps_plan_gate(self):
-        coordinator = (AGENTS / "max-agent.agent.md").read_text(
+        coordinator = (AGENTS / "maxi-agent.agent.md").read_text(
             encoding="utf-8"
         )
         for name in EXPECTED_TOOLS:
-            if name != "max-agent":
+            if name != "maxi-agent":
                 self.assertIn(f"`{name}`", coordinator)
-        self.assertIn("../skills/max-plan/SKILL.md", coordinator)
+        self.assertIn("../skills/maxi-plan/SKILL.md", coordinator)
         self.assertIn("explicit approval", coordinator.lower())
         normalized = " ".join(coordinator.split())
         self.assertIn("Do not request routine phase-by-phase workflow approval.", normalized)
@@ -544,14 +551,14 @@ class WorkflowContractTests(unittest.TestCase):
         self.assertIn("stable file", contract)
         self.assertIn("bounded work", contract)
 
-        max_plan = (ROOT / ".github" / "skills" / "max-plan" / "SKILL.md").read_text(encoding="utf-8")
-        max_build = (ROOT / ".github" / "skills" / "max-build" / "SKILL.md").read_text(encoding="utf-8")
-        self.assertIn("stable file", max_plan)
-        self.assertIn("Increment `revision`", max_plan)
-        self.assertIn("10 touched files", max_plan)
-        self.assertIn("dependency-ready", max_build)
-        self.assertIn("serialize shared", max_build)
-        self.assertIn("stage gate", max_build)
+        maxi_plan = (ROOT / ".github" / "skills" / "maxi-plan" / "SKILL.md").read_text(encoding="utf-8")
+        maxi_build = (ROOT / ".github" / "skills" / "maxi-build" / "SKILL.md").read_text(encoding="utf-8")
+        self.assertIn("stable file", maxi_plan)
+        self.assertIn("Increment `revision`", maxi_plan)
+        self.assertIn("10 touched files", maxi_plan)
+        self.assertIn("dependency-ready", maxi_build)
+        self.assertIn("serialize shared", maxi_build)
+        self.assertIn("stage gate", maxi_build)
 
         build = BUILD_SKILL.read_text(encoding="utf-8")
         self.assertIn("dependency-ready", build)
@@ -571,13 +578,13 @@ class WorkflowContractTests(unittest.TestCase):
             "The user owns decisions",
             "Ask the user to confirm explicitly",
             "Do not treat this confirmation as plan approval",
-            "separate user-invoked `/max-build` gate",
+            "separate user-invoked `/maxi-build` gate",
         ):
             with self.subTest(clause=clause):
                 self.assertIn(clause, grilling)
 
         coordinator = (
-            AGENTS / "max-agent.agent.md"
+            AGENTS / "maxi-agent.agent.md"
         ).read_text(encoding="utf-8")
         for clause in (
             "asks to grill or stress-test a design",

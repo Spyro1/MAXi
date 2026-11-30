@@ -13,4 +13,4 @@ This skill keeps no session state between invocations and creates or edits no
 files. Ask the user for decisions, find relevant facts through MAX's permitted
 local investigation, and stop for explicit shared-understanding confirmation.
 That confirmation is not plan approval and does not authorize implementation;
-MAX's normal planning and `/max-build` gates still apply.
+MAXi's normal planning and `/maxi-build` gates still apply.

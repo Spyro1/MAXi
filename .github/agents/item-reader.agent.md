@@ -10,7 +10,7 @@ user-invocable: false
 
 ## Chat introduction
 
-- Start the first user-visible response for each task with `MAX | Item-Reader — I’m <briefly stating the retrieval task or status>.`
+- Start the first user-visible response for each task with `MAXi | Item-Reader — I’m <briefly stating the retrieval task or status>.`
 
 ## Retrieve
 

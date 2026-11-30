@@ -1,12 +1,12 @@
-# MAX agents
+# MAXi agentic system
 
-MAX is a local, plan-first workflow for turning a work request into reviewed
+MAXi is a local, plan-first workflow for turning a work request into reviewed
 changes. It coordinates a small set of roles instead of giving one agent
 unlimited permission.
 
 ## How it works
 
-- **max-agent** takes the request, coordinates the work, and reports the result.
+- **maxi-agent** takes the request, coordinates the work, and reports the result.
 - **planner** turns requirements and local evidence into a measurable plan.
 - **researcher** and **item-reader** perform bounded, read-only investigation.
 - **implementer** changes only the approved file map.
@@ -20,30 +20,30 @@ prove that a host has registered or invoked them.
 
 The workflow has two separate user-driven phases: **plan** (read-only) and
 **build** (scoped edits). Approval never starts a build; the user must invoke
-`/max-build` explicitly.
+`/maxi-build` explicitly.
 
 ```mermaid
 flowchart TD
-    U([Developer request]) --> M[max-agent<br/>intake and local guidance]
+    U([Developer request]) --> M[maxi-agent<br/>intake and local guidance]
 
-    subgraph PLAN["Phase 1: Plan (read-only) - /max-plan"]
+    subgraph PLAN["Phase 1: Plan (read-only) - /maxi-plan"]
         direction TB
         M -->|Azure DevOps ID or URL| IR[item-reader<br/>work item requirements]
         M -->|investigation, SonarQube| R[researcher / sonarqube-local<br/>bounded evidence]
         IR --> P
         R --> P[planner<br/>proposes plan, file map, stages, checks]
-        P --> W[max-agent writes<br/>work/topic/plan-*.md and work board]
+        P --> W[maxi-agent writes<br/>work/topic/plan-*.md and work board]
     end
 
     W --> G1{{"GATE 1: Plan approval<br/>user names exact plan_id and revision"}}
     G1 -->|request changes| P
     G1 -->|remake from original scope| P
-    G1 -->|accepted: status update only| H([User invokes /max-build selector])
+    G1 -->|accepted: status update only| H([User invokes /maxi-build selector])
 
     subgraph BUILD["Phase 2: Build - one stage at a time"]
         direction TB
         H --> S0{{"GATE 2: Pre-stage check<br/>approval, prerequisites, baseline, ownership, no conflicting edits"}}
-        S0 --> D[max-agent dispatches<br/>dependency-ready, conflict-free tasks]
+        S0 --> D[maxi-agent dispatches<br/>dependency-ready, conflict-free tasks]
         D --> I1[implementer task A]
         D --> I2[implementer task B]
         D --> I3[implementer task N]
@@ -54,7 +54,7 @@ flowchart TD
         T --> S1{{"GATE 3: Stage gate<br/>checks pass, changed files match approved map"}}
         S1 -->|in-scope failure| FIX[Exact evidence back to owning implementer]
         FIX --> J
-        S1 -->|pass| TICK[max-agent ticks tasks and stage<br/>updates plan and board]
+        S1 -->|pass| TICK[maxi-agent ticks tasks and stage<br/>updates plan and board]
         TICK -->|"more stages (through, all)"| S0
     end
 
@@ -81,7 +81,7 @@ and are never auto-approved.
 
 | Role | Phase | Access | Responsibility |
 |---|---|---|---|
-| max-agent | Both | Coordinator | Owns intake, delegation, integration, and the only writer of plan and board status |
+| maxi-agent | Both | Coordinator | Owns intake, delegation, integration, and the only writer of plan and board status |
 | item-reader | Plan | Read-only | Reads Azure DevOps work items as requirements evidence |
 | researcher, sonarqube-local | Plan | Read-only | Bounded code, caller, convention, and SonarQube investigation |
 | planner | Plan | Read-only | Synthesizes evidence into a staged plan; returns proposals, never writes them |
@@ -102,22 +102,22 @@ and are never auto-approved.
   new dispatch, and its dependents wait.
 - Shared build and test commands run only after the join, never beside writers.
 - Task and stage checkboxes are ticked only after checks pass, and only by
-  max-agent.
-- `/max-build next` runs one stage. `through <stage>` and `all` run several
+  maxi-agent.
+- `/maxi-build next` runs one stage. `through <stage>` and `all` run several
   stages sequentially with every gate repeated.
 - Material changes (new file, dependency, contract, or behavior) stop the build.
   They need a new plan revision and a new approval.
 
 ## Use MAX
 
-1. Ask **max-agent** for work in plain language, or use `/max-plan` for plan-only
+1. Ask **maxi-agent** for work in plain language, or use `/maxi-plan` for plan-only
    work.
 2. Review the proposal and its exact file map.
 3. Approve only by naming the exact displayed `plan_id` and `revision`.
    Ambiguity, silence, or a changed revision is not approval. Approval records
    the decision; it does not start implementation.
-4. Separately invoke `/max-build <selector>` to execute an approved,
-   dependency-ready stage. For example, use `/max-build next` for the next
+4. Separately invoke `/maxi-build <selector>` to execute an approved,
+   dependency-ready stage. For example, use    `/maxi-build next` for the next
    unfinished stage.
 
 Investigations and planning are read-only. Implementation remains limited to

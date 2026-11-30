@@ -1,9 +1,9 @@
 ---
-name: max-build
-description: "Execute approved MAX plans through dependency-aware stages, serialized hotspots, validation gates, and reviewer repair loops."
+name: maxi-build
+description: "Execute approved MAXi plans through dependency-aware stages, serialized hotspots, validation gates, and reviewer repair loops."
 ---
 
-# MAX staged build workflow
+# MAXi staged build workflow
 
 - Keep execution minimal with [Ponytail](../ponytail/SKILL.md); never trade away
 - approval, safety, checks, or review.
@@ -20,7 +20,7 @@ description: "Execute approved MAX plans through dependency-aware stages, serial
 ## Dispatch
 
 - Follow the authoritative
-  [model-selection guidance](../../agents/max-agent.agent.md#model-selection);
+  [model-selection guidance](../../agents/maxi-agent.agent.md#model-selection);
   do not duplicate its policy here.
 - For the selected stage, confirm approved baseline/file map, task IDs and
     outputs, prerequisites, and absence of conflicting user edits. Order
@@ -81,7 +81,7 @@ description: "Execute approved MAX plans through dependency-aware stages, serial
     ticking status. Stop on repeated identical findings without progress.
     Missing prerequisites or unrelated baseline failures are blocked, not repairs.
 - For material changes or out-of-scope findings, stop project edits and send
-    evidence to planner under max-plan. MAX alone revises the stable plan/board
+    evidence to planner under maxi-plan. MAXi alone revises the stable plan/board
     and obtains explicit approval of the new revision before continuing.
 - Run final review after the last stage; do not let `all` bypass any gate.
 - Stop and report for failed gates, blocked checks, material scope changes, unsafe actions, missing prerequisites, or conflicting edits.

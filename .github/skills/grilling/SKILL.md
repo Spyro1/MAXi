@@ -62,5 +62,5 @@ affected branch and continue.
 
 Do not treat this confirmation as plan approval. If work is wanted, return to
 MAX's plan-first workflow; project edits still require an approved exact plan
-revision and the separate user-invoked `/max-build` gate. Never start
+revision and the separate user-invoked `/maxi-build` gate. Never start
 implementation merely because the interview is complete.

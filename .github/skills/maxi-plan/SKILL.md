@@ -1,9 +1,9 @@
 ---
-name: max-plan
-description: "Create or update MAX implementation plans and supporting planning documents with concrete edits, staged tasks, checks, and revision-bound approval."
+name: maxi-plan
+description: "Create or update MAXi implementation plans and supporting planning documents with concrete edits, staged tasks, checks, and revision-bound approval."
 ---
 
-# MAX planning workflow
+# MAXi planning workflow
 
 ## Intake
 
@@ -104,7 +104,7 @@ description: "Create or update MAX implementation plans and supporting planning 
   planner returns proposed paths/content without writing. Request explicit
   acceptance of the new plan ID/revision before further plan-bound activity.
   Acceptance still does not authorize implementation; require the user's
-  separate `/max-build` invocation. A change request is not approval; offer
+  separate `/maxi-build` invocation. A change request is not approval; offer
   approval UI only when supported, otherwise accept explicit typed approval of
   the exact ID/revision.
 
@@ -132,14 +132,14 @@ description: "Create or update MAX implementation plans and supporting planning 
 - Present the exact `plan_id` and `revision`; only explicit approval of that
   revision is acceptance of that plan. Acceptance updates plan/board status
   only; it does not authorize or dispatch implementation. Project work remains
-  gated by the user separately invoking `/max-build` with a supported selector
+  gated by the user separately invoking `/maxi-build` with a supported selector
   and by the existing build approval and stage gates.
 - Silence, ambiguity, requested changes, missing prerequisites, a changed
   revision, or a remake do not approve the current revision. Every remade or
   revised proposal must be presented for a new explicit decision naming its
   exact `plan_id` and `revision`.
 - On acceptance, report the exact accepted `plan_id` and `revision`, update
-  plan/board status, ask the user to invoke `/max-build` with one supported
+  plan/board status, ask the user to invoke `/maxi-build` with one supported
   selector (`next`, a plan path, a numeric stage, `through <stage>`, or `all`),
   and stop. Do not invoke the build workflow or begin implementation.
 - Keep topic plans and sensitive data out of tracked files; the tracked board
@@ -172,7 +172,7 @@ description: "Create or update MAX implementation plans and supporting planning 
   original scope/current evidence and present the resulting revision for a new
   decision. Neither path authorizes implementation.
 - After exact-revision acceptance, return the status-only update and the
-  `/max-build <selector>` user handoff; stop without dispatching implementation.
+  `/maxi-build <selector>` user handoff; stop without dispatching implementation.
 - Preserve sequential stage barriers: collect checks and produced evidence, then
 	let the coordinator update task/stage status before dispatching downstream waves.
 - Record finding owner and feedback dependencies: in-scope repairs go to the

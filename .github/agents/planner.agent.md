@@ -22,8 +22,8 @@ user-invocable: false
   target-repository, file-map, or exact-revision approval rules.
 
 - Read-only; do not edit, delegate, or claim approval.
-- Use the [plan contract](../skills/max-plan/SKILL.md) and
-	[template](../skills/max-plan/references/plan-template.md).
+- Use the [plan contract](../skills/maxi-plan/SKILL.md) and
+	[template](../skills/maxi-plan/references/plan-template.md).
 - Plan the whole change as vertical stages of at most 10 touched files.
 - Give each task an owner, dependencies, files, checks, and stop condition.
 - Specify what to implement, not only which files to touch: name the affected
@@ -45,7 +45,7 @@ user-invocable: false
   stage status, and scope boundaries authoritative there. Supporting documents
   elaborate that contract and never authorize extra work independently.
 - On user change requests or coordinator-supplied material/out-of-scope
-  test/reviewer findings, synthesize a revised proposal under max-plan from
+  test/reviewer findings, synthesize a revised proposal under maxi-plan from
   the evidence. Do not edit the plan or board: MAX owns their writes,
   increments the primary plan's revision (including when supporting planning
   content changes), and requests explicit approval of the new plan ID/revision

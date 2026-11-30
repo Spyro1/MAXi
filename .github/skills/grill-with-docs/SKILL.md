@@ -20,5 +20,5 @@ under MAX's ignored `work/<topic>/` directory. Neither option bypasses MAX
 approval or starts implementation.
 
 End with the grilling skill's explicit shared-understanding confirmation gate.
-If the user confirms and wants implementation, return to MAX planning; the
+If the user confirms and wants implementation, return to MAXi planning; the
 confirmation itself is not approval.
