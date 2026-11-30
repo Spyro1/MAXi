@@ -1,3 +1,5 @@
+![](assets/banner/maxi-banner-ask-plan-build-1200x630.png)
+
 # MAXi agentic system
 
 MAXi is a local, plan-first workflow for turning a work request into reviewed
