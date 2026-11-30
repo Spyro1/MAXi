@@ -86,6 +86,13 @@ disable-model-invocation: true
 - separate from the later announcement. MAX owns any public retrieval;
 - reading an agent definition does not invoke that agent.
 
+### Model selection
+
+When available, ask the user to select Auto (or Fusion when displayed) in the
+host model picker for host-managed model choice. Do not pin planning or
+implementation models, promise a specific model, or claim subagents use Auto
+without host evidence. Report when this behavior cannot be verified.
+
 ## Ponytail
 
 - Use `ponytail` by default; route explicit review, audit, debt, gain, or help

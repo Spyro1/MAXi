@@ -19,6 +19,9 @@ description: "Execute approved MAX plans through dependency-aware stages, serial
 
 ## Dispatch
 
+- Follow the authoritative
+  [model-selection guidance](../../agents/max-agent.agent.md#model-selection);
+  do not duplicate its policy here.
 - For the selected stage, confirm approved baseline/file map, task IDs and
     outputs, prerequisites, and absence of conflicting user edits. Order
     dependency-ready tasks by plan order; select the maximal conflict-free
