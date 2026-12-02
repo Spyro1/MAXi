@@ -2,20 +2,13 @@
 
 ## Ponytail
 
-Use the local Ponytail skills in `.github/skills/` to keep solutions small
-without cutting correctness, validation, security, accessibility, or required
-error handling.
+`/ponytail` (`full` default) is always active across all MAXi roles and workflows to minimize tokens, prose, and code without cutting correctness, security, validation, accessibility, required error handling, approval gates, or role boundaries.
 
-- Use `ponytail` for coding, fixing, refactoring, dependency selection, and
-  other implementation tasks. It is the default lean-solution mode.
-- Use `ponytail-review` for explicit change, diff, PR, or code-review requests.
-- Use `ponytail-audit` for whole-repository audits.
-- Use `ponytail-debt` to report deferred `shortcut:` or legacy `ponytail:`
-  decisions.
-- Use `ponytail-gain` only when the user asks about Ponytail's benchmark impact.
-- Use `ponytail-help` when the user asks how Ponytail modes or commands work.
+- `ponytail` (`full` default) applies continuously to planning, research, coding, fixing, refactoring, dependency selection, and reporting unless the user opts out.
+- Route explicit review, diff, PR, or code-review requests to `ponytail-review`.
+- Route whole-repository audit requests to `ponytail-audit`.
+- Route deferred `shortcut:` or legacy `ponytail:` debt reports to `ponytail-debt`.
+- Route Ponytail benchmark-impact questions to `ponytail-gain`.
+- Route Ponytail mode or command usage questions to `ponytail-help`.
 
-These are on-demand skills. Select the narrowest matching skill instead of
-loading every Ponytail skill for every task. The existing MAX workflow,
-approval gate, specialist boundaries, and repository-specific instructions
-remain authoritative.
+Select the narrowest matching specialized Ponytail skill when requested instead of loading every Ponytail skill. Existing MAXi workflows, approval gates, specialist boundaries, and target-repository instructions remain authoritative.
