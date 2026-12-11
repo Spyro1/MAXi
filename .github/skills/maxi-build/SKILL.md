@@ -11,6 +11,7 @@ description: "Execute approved MAXi plans through dependency-aware stages, seria
 
 - Require the exact approved `plan_id` and top-level `revision` before project edits; read the board and plan status without inferring approval from file presence or prior approval.
 - Support `next` (first unfinished dependency-ready stage), a plan path, a numeric stage, `through <stage>` (all remaining stages through it), and `all` (every remaining stage with sequential stage barriers).
+- A separately recorded **accepted without validation** scope is not passing check evidence. Respect its reconciled status without claiming validation; keep missing required artifacts as blockers and apply the ordinary dependency and approval gates. A build never creates a waiver; only an explicit user request handled by [MAXi loophole](../maxi-loophole/SKILL.md) can do so.
 
 ## Dispatch
 
@@ -30,7 +31,8 @@ description: "Execute approved MAXi plans through dependency-aware stages, seria
 ## Integration contract
 
 - At each stage barrier, collect changed files, commands/results, criterion evidence, produced evidence, blocked checks, and deviations before updating the plan and board.
-- Mark task and stage checkboxes only after checks pass; `all` repeats the same approval, dependency, validation, and review barriers sequentially.
+- Mark task and stage checkboxes only after checks pass, except for an explicitly waived scope recorded as **accepted without validation** under [MAXi loophole](../maxi-loophole/SKILL.md); never present that status as a passing check. `all` repeats the same approval, dependency, validation, and review barriers sequentially.
+- For an explicitly waived task/stage, preserve the label **accepted without validation** and its unverified evidence; do not report its omitted checks as passed. Continue to require available artifacts and normal gates for dependent work.
 - Keep approved file ownership disjoint and repair only findings inside the approved map; any new file, dependency, contract, or material behavior change requires a new plan revision and approval.
 
 ## Review And Stop

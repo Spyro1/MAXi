@@ -18,6 +18,17 @@ Small tasks may be handled directly, but the same approval and scope boundaries
 still apply. Agent files describe intended behavior; their presence does not
 prove that a host has registered or invoked them.
 
+### Explicit acceptance without validation
+
+For an explicitly authorized skip of exactly one stage or task/step, use
+`/maxi-loophole <plan-path> stage <exact-id>` or
+`/maxi-loophole <plan-path> step <exact-id>`. The selected scope is recorded as
+**accepted without validation**; it is not reported as passing or fully
+validated. Prior evidence is preserved, missing required artifacts still block
+dependent work, and the command does not start a build or change MAX
+permissions. Ordinary builds never imply a waiver. See the
+[authoritative procedure](.github/skills/maxi-loophole/SKILL.md).
+
 ## Workflow overview
 
 The workflow has two separate user-driven phases: **plan** (read-only) and
